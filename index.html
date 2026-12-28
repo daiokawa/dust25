@@ -43,6 +43,7 @@ dialog{padding:24px;color:#262829;background:#e5e4da;border:0;border-radius:18px
 .rail:after{content:'';position:absolute;bottom:var(--level);left:14%;width:72%;height:26%;transform:translateY(50%);background:linear-gradient(#64686a,#434648 38%,var(--c) 39% 56%,#323537 57%,#222426);border-radius:.6cqw;box-shadow:0 2px 3px #000b,inset 0 1px #ffffff59}
 .strip input{margin:0;position:absolute;left:0;top:14%;width:100%;height:85%;writing-mode:vertical-lr;direction:rtl;opacity:0;touch-action:none;cursor:ns-resize}
 .strip:focus-within{outline:1px solid var(--c)}
+#edit.mine{background:#f86227;color:#1c1510;border-color:#f86227;white-space:nowrap}
 canvas{image-rendering:pixelated;margin:.62dvh 0;border-radius:.6cqw}
 .mark{font-size:1.6cqw}
 main{gap:1.04dvh}
@@ -454,7 +455,7 @@ function flash(i){
 function select(i){
  chosen=i;let p=bank[i];pads.forEach((el,j)=>el.classList.remove('sel'))
  $('no').textContent=i===28?"A5":p.record?(i<30?'A':'B')+(1+physical(i)%5):String(i+1).padStart(2,0);$('name').textContent=p.name
- $('edit').textContent=p.record&&i!==28?'LOOP ?':'＋ SAMPLE';$('clock').textContent=p.record?'2 BARS':(p.data.length/sr/p.rate).toFixed(2)+' s'
+ $('edit').textContent=p.record&&i!==28?'LOOP ?':p.custom?'録り直す・外す':'＋ SAMPLE';$('edit').classList.toggle('mine',!!p.custom);$('clock').textContent=p.record?'2 BARS':(p.data.length/sr/p.rate).toFixed(2)+' s'
  $('rev').classList.toggle('on',p.reverse)
  dirty=true;display()
 }
@@ -813,7 +814,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>＋ SAMPLE で選択中の音を交換。自分の音は、空いている15番か A5 へどうぞ。REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>＋ SAMPLE で選択中の音を交換。自分の音は、空いている15番か A5 へどうぞ。入れた後は、そのパッドを押して右上の「録り直す・外す」から変えられます。REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
@@ -880,13 +881,18 @@ $('edit').onclick=()=>{
  openPanel(i===28?'PAD A5':'PAD '+String(i+1).padStart(2,'0'),' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button><small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
  const msg=$('msg')
  if(p.record){for(const id of ['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは SLOW DANCE が入っています。音声を入れると、冒頭から最大6秒の単音パッドに替わります。「元に戻す」で SLOW DANCE に戻せます。'}
+ if(p.custom){
+ $('mic').textContent='● 録り直す';$('import').textContent='ファイルと入れ替える';$('reset').textContent='外す';$('mic').classList.add('orange');$('import').classList.remove('orange')
+ msg.textContent='いまは自分の音「'+p.name+'」が入っています。録り直すと入れ替わり、外すと'+(i===14?'空のパッド':'「'+(i===28?titles[3]:names[i])+'」')+'に戻ります。'
+ }
  $('rate').value=Math.round(12*Math.log2(p.rate));$('pitch').textContent=$('rate').value
  $('level').value=p.level*100
  $('rate').oninput=e=>{p.rate=2**(e.target.value/12);$('pitch').textContent=e.target.value;select(i)}
  $('level').oninput=e=>{p.level=e.target.value/100;select(i)}
  $('level').onchange=$('rate').onchange=()=>storePad(i)
  $('listen').onclick=()=>{start();sound(i,ac.currentTime)}
- $('reset').onclick=()=>{bank[i]=i===28?{name:titles[3],record:true,data:press(3),rate:1,level:1,reverse:false}:{name:names[i],data:synth(i),rate:1,level:1,reverse:false};storePad(i);refreshPad(i);modal.close();if(i!==28&&i!==14)hit(i);else{history=history.filter(e=>e.i!==i);indicators()}}
+ $('reset').onclick=()=>{if(p.custom&&!$('reset').armed){$('reset').armed=true;$('reset').classList.add('orange');$('reset').textContent='もう一度押すと外れます';return}
+ bank[i]=i===28?{name:titles[3],record:true,data:press(3),rate:1,level:1,reverse:false}:{name:names[i],data:synth(i),rate:1,level:1,reverse:false};storePad(i);refreshPad(i);modal.close();if(i!==28&&i!==14)hit(i);else{history=history.filter(e=>e.i!==i);indicators()}}
  $('import').onclick=()=>{start();$('file').click()}
  async function loadSound(blob,name){
  try{
@@ -914,7 +920,7 @@ $('edit').onclick=()=>{
  if(!msg.isConnected){stream.getTracks().forEach(t=>t.stop());audioMode('playback');return}
  let chunks=[],recorder=new MediaRecorder(stream);microphone=recorder
  recorder.ondataavailable=e=>chunks.push(e.data)
- recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback');loadSound(new Blob(chunks,{type:recorder.mimeType}),'MIC '+(i+1))}
+ recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback');loadSound(new Blob(chunks,{type:recorder.mimeType}),'MIC '+(i===28?'A5':i+1))}
  recorder.start();$('mic').textContent='■ 停止';msg.textContent='録音中 • 6秒で自動停止'
  setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},6000)
  }catch{audioMode('playback');msg.textContent='マイクが使えません。録音アプリで録って「ファイルから」で読み込めます。'}
