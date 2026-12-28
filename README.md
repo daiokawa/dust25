@@ -4,7 +4,7 @@
 
 ▶ 弾いてみる: https://dust25.vercel.app
 
-<a href="https://dust25.vercel.app"><img src="images/panel.png" width="520" alt="DUST 25 の操作盤。夕焼けの街で猫が毛糸玉と遊び、下に25個のパッドが並ぶ"></a>
+<a href="https://dust25.vercel.app"><img src="images/panel.png" width="520" alt="DUST 25 の操作盤。夕焼けの街で猫が眠り、下に25個のパッドが並ぶ"></a>
 
 - 上の2段（A・B）はループです。各段から1枚ずつ選んで重ねます。押し替えても拍はずれません
 - 下の3段は単音です。● REC を押して叩くと、2小節を重ね録りできます
