@@ -26,7 +26,7 @@
 | `lounge`・`velvet`・`press` | A・B段の2小節ループを計算で作る |
 | `trigger`・`sound`・`tick` | ループの切り替え、発音、拍の管理 |
 | `fitLoop`・`loopsIn` | 手持ちのループの速さを揃えて、パッドに並べる |
-| `kitten`・`physics`・`paintSky` | 猫と毛糸玉と街の絵 |
+| `kitten`・`paintSky` | 眠っている猫と街の絵 |
 | `bounce` | WAV の書き出し |
 
 曲を足すなら `velvetLead` が手がかりになります。`[位置(16分), 音の高さ(MIDI), 長さ, 強さ]` の並びを書き換えると、旋律が変わります。
