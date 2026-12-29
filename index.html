@@ -46,6 +46,10 @@ dialog{padding:24px;color:#262829;background:#e5e4da;border:0;border-radius:18px
 .pad{-webkit-touch-callout:none}
 .pad:after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--c);opacity:.45;transform:scaleY(0);transform-origin:bottom;pointer-events:none}
 .pad.hold:after{transform:scaleY(1);transition:transform 4.4s linear}
+#trim{display:block;width:100%;height:96px;flex:none;margin:0 0 4px;border-radius:8px;background:#202426;touch-action:none;cursor:ew-resize;image-rendering:auto}
+#count{display:none;font:900 88px/1.25 Arial,sans-serif;text-align:center;font-variant-numeric:tabular-nums}
+.taking>*{display:none}.taking>h2,.taking>#msg{display:block}.taking>#count{display:block}.taking>#mic{display:block;width:100%;margin:5px 0;font-size:20px}
+.taking.live>#count{color:#d5380c}
 #edit.mine{background:#f86227;color:#1c1510;border-color:#f86227;white-space:nowrap}
 canvas{image-rendering:pixelated;margin:.62dvh 0;border-radius:.6cqw}
 .mark{font-size:1.6cqw}
@@ -851,15 +855,40 @@ select(20)
 </script>
 <script>
 const modal=$('panel')
-let microphone
+let microphone,take
+const wait=ms=>new Promise(done=>setTimeout(done,ms))
+// 元の音（full）は残し、鳴らす範囲（trim）だけを切り出す。後から広げ直せる
+function cutOut(p,a,b){
+ p.trim=[a,b]=[Math.max(0,Math.round(a)),Math.min(p.full.length,Math.round(b))]
+ p.data=p.full.slice(a,b).map((v,k)=>v*Math.min(1,k/32,(b-a-k)/384));p.buf=null
+}
+// 波形と、前後のつまみ
+function trimmer(p,i){
+ const c=$('trim'),g=c.getContext('2d'),n=p.full.length,least=Math.min(n,sr*.05);let grab
+ c.width=c.clientWidth*2;c.height=192
+ const pad=26,w=c.width-2*pad,X=v=>pad+v/n*w,bars=Array.from({length:Math.floor(w/6)},(_,k,q=n/Math.floor(w/6))=>{let m=0;for(let j=Math.floor(k*q);j<(k+1)*q&&j<n;j++)m=Math.max(m,Math.abs(p.full[j]));return m})
+ let [a,b]=p.trim
+ function draw(){
+ g.clearRect(0,0,c.width,192)
+ bars.forEach((m,k)=>{const x=pad+k*6,on=x>=X(a)-3&&x<=X(b);g.fillStyle=on?'#ff9257':'#5b605f';const h=Math.max(4,m*170);g.fillRect(x,96-h/2,4,h)})
+ for(const v of [a,b]){g.fillStyle='#fff1d6';g.fillRect(X(v)-3,0,6,192);g.beginPath();g.arc(X(v),96,20,0,7);g.fill()}
+ $('span').textContent=((b-a)/sr).toFixed(2)+' 秒（元は '+(n/sr).toFixed(2)+' 秒）'
+ }
+ const at=e=>{const r=c.getBoundingClientRect();return((e.clientX-r.left)/r.width*c.width-pad)/w*n}
+ c.onpointerdown=e=>{e.preventDefault();c.setPointerCapture(e.pointerId);const v=at(e);grab=Math.abs(v-a)<Math.abs(v-b)||(a===b&&v<a)?'a':'b';c.onpointermove(e)}
+ c.onpointermove=e=>{if(!grab)return;const v=at(e);if(grab==='a')a=Math.max(0,Math.min(v,b-least));else b=Math.min(n,Math.max(v,a+least));draw()}
+ c.onpointerup=c.onpointercancel=()=>{if(!grab)return;grab=null;cutOut(p,a,b);[a,b]=p.trim;draw();start();sound(i,ac.currentTime);select(i);if(!storePad(i))$('msg').textContent=noRoom}
+ draw()
+}
+const noRoom='保存の空きが足りません。この音は、ページを閉じると消えます。'
 function openPanel(title,body){
  $('content').innerHTML='<h2>'+title+'</h2>'+body
- modal.showModal()
+ $('content').className='';if(!modal.open)modal.showModal()
 }
 $('close').onclick=()=>modal.close()
-modal.onclose=()=>{if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
+modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
@@ -902,30 +931,31 @@ function padKey(i){return i===14?'dust25-user15':i>=10&&i<=13?'dust25cat-'+[12,1
 function storePad(i){
  try{let p=bank[i],obj={name:p.name,rate:p.rate,level:p.level,reverse:p.reverse}
  if(p.custom){
- let bytes=new Uint8Array(Int16Array.from(p.data,x=>x*32767).buffer),s=''
+ let bytes=new Uint8Array(Int16Array.from(p.full,x=>x*32767).buffer),s=''
  for(let k=0;k<bytes.length;k+=8192)s+=String.fromCharCode(...bytes.subarray(k,k+8192))
- obj.samples=btoa(s)
+ obj.samples=btoa(s);obj.trim=p.trim
  }
- localStorage.setItem(padKey(i),JSON.stringify(obj))
- }catch{$('status').textContent='この音は今回のみ有効です'}
+ localStorage.setItem(padKey(i),JSON.stringify(obj));return true
+ }catch{$('status').textContent='この音は今回のみ有効です';return false}
 }
 function refreshPad(i){pads[physical(i)].querySelector('strong').textContent=bank[i].name;if(i>=25)paint();select(i)}
 for(let i of bank.keys())try{
  let p=JSON.parse(localStorage.getItem(padKey(i)))
  if(!p||(i>=25||[10,11,12,13,16,17,18].includes(i))&&!p.samples)continue
  if(p.samples){
- p.data=Float32Array.from(new Int16Array(Uint8Array.from(atob(p.samples),x=>x.charCodeAt(0)).buffer),x=>x/32767)
- p.custom=true;p.record=false;delete p.samples
+ p.full=Float32Array.from(new Int16Array(Uint8Array.from(atob(p.samples),x=>x.charCodeAt(0)).buffer),x=>x/32767)
+ p.custom=true;p.record=false;delete p.samples;cutOut(p,...(p.trim||[0,p.full.length]))
  }
  Object.assign(bank[i],p);if(slot(physical(i))===i)pads[physical(i)].querySelector('strong').textContent=p.name
 }catch{}
 paint();select(25);$('status').textContent='A  フレーズ　＋　B  ドラム'
 $('edit').onclick=()=>{
  let i=chosen,p=bank[i]
- openPanel('PAD '+tag(i),' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button><small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
+ openPanel('PAD '+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button><small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
  const msg=$('msg')
  if(p.record){for(const id of ['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは「'+p.name+'」のループが入っています。音を入れると、押した時に1回鳴るパッドに替わります（最大6秒）。元のループには、いつでも戻せます。'}
  if(p.custom){
+ trimmer(p,i)
  $('mic').textContent='● 録り直す';$('import').textContent='ファイルと入れ替える';$('reset').textContent='外す';$('mic').classList.add('orange');$('import').classList.remove('orange')
  msg.textContent='いまは自分の音「'+p.name+'」が入っています。録り直すと入れ替わり、外すと'+(i===14?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。'
  }
@@ -947,27 +977,36 @@ $('edit').onclick=()=>{
  for(let v of data)peak=Math.max(peak,Math.abs(v))
  if(peak<.00001){msg.textContent='音が入っていません。';return}
  let j=data.findIndex(v=>Math.abs(v)>peak*.018)
- data=data.slice(Math.max(0,j-150))
- data=data.map((v,k)=>v*.82/peak*Math.min(1,k/32,(data.length-k)/384))
+ data=data.map(v=>v*.82/peak)
  if(!msg.isConnected)return
  if(p.record){cut(i);history=history.filter(e=>e.i!==i);if(!history.length&&playing&&!rec)stop()}
- bank[i]={data,name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true}
- refreshPad(i);modal.close();hit(i);storePad(i)
+ bank[i]={full:data,name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true};cutOut(bank[i],j-150,data.length)
+ refreshPad(i);hit(i);const kept=storePad(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
  }catch{msg.textContent='このファイルを読めません。短い WAV や MP3 を試してください。'}
  }
  $('file').onchange=e=>{let f=e.target.files[0];if(f)loadSound(f,f.name.replace(/\.[^.]+$/,''))}
  $('mic').onclick=async()=>{
  if(microphone){if(microphone.state==='recording')microphone.stop();return}
+ if(take){take.on=false;take=null;$('edit').onclick();return}
+ const mine=take={on:true}
  start();stop();audioMode('play-and-record')
  try{
- let stream=await navigator.mediaDevices.getUserMedia({audio:true})
- if(!msg.isConnected){stream.getTracks().forEach(t=>t.stop());audioMode('playback');return}
+ const stream=await navigator.mediaDevices.getUserMedia({audio:true}),box=$('content'),count=$('count')
+ const quit=()=>{stream.getTracks().forEach(t=>t.stop());if(!take)audioMode('playback')}
+ if(!mine.on){quit();return}
+ box.className='taking';$('mic').textContent='やめる';msg.textContent='数え終わったら録音が始まります。'
+ for(let n=3;n;n--){count.textContent=n;await wait(1000);if(!mine.on){quit();return}}
  let chunks=[],recorder=new MediaRecorder(stream);microphone=recorder
  recorder.ondataavailable=e=>chunks.push(e.data)
- recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback');loadSound(new Blob(chunks,{type:recorder.mimeType}),'MIC '+tag(i))}
- recorder.start();$('mic').textContent='■ 停止';msg.textContent='録音中 • 6秒で自動停止'
- setTimeout(()=>{if(recorder.state==='recording')recorder.stop()},6000)
- }catch{audioMode('playback');msg.textContent='マイクが使えません。録音アプリで録って「ファイルから」で読み込めます。'}
+ recorder.onstop=()=>{clearInterval(clock);microphone=take=null;quit();box.className='';$('mic').textContent='● もう一度録る';loadSound(new Blob(chunks,{type:recorder.mimeType}),'MIC '+tag(i))}
+ recorder.start();box.classList.add('live');$('mic').textContent='■ 停止';msg.textContent='録音中です。6秒で自動で止まります。'
+ const from=performance.now(),clock=setInterval(()=>{
+ const left=6-(performance.now()-from)/1000
+ count.textContent=Math.max(0,left).toFixed(1)
+ if(recorder.state!=='recording'){clearInterval(clock);return}
+ if(left<=0)recorder.stop()
+ },50)
+ }catch{if(take===mine)take=null;audioMode('playback');msg.textContent='マイクが使えません。録音アプリで録って「ファイルから」で読み込めます。'}
  }
 }
 </script>
