@@ -967,6 +967,8 @@ async function loopsIn(files,i){
 function choose(input,many,got){
  start()
  const android=/Android/i.test(navigator.userAgent);if(android)input.accept='audio/*'
+ // iPad・iPhone は種類を絞ると WAV が灰色になって選べないことがあるので、絞らない（iPad は Mac と名乗る）
+ else if(/iP(hone|ad|od)/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)input.removeAttribute('accept')
  input.multiple=many;input.onchange=()=>{const f=[...input.files];input.value='';if(f.length)got(f)}
  if(!window.showOpenFilePicker||android){input.click();return}
  showOpenFilePicker({id:'dust25',startIn:'downloads',multiple:many,types:[{description:'音のファイル',accept:{'audio/*':['.wav','.mp3','.m4a','.aif','.aiff','.flac','.ogg'],'video/*':['.mp4','.mov']}}]})
