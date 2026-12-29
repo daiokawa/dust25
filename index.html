@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d7d6ca"><title>DUST 25 • Pocket sampler</title>
-<meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="canonical" href="https://dust25.vercel.app/">
+<meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="canonical" href="https://dust25.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dust25.vercel.app/"><meta property="og:title" content="DUST 25 • Pocket sampler"><meta property="og:description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。">
 <meta property="og:image" content="https://dust25.vercel.app/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=3">
@@ -901,7 +901,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>LOOPS では「ループを入れる」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>LOOPS では「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
@@ -1028,14 +1028,24 @@ function loudness(l,r){
 }
 // ファイルを 88BPM の1・2・4・8小節に揃える。小節数を指定しない時は、元の速さにいちばん近いもの
 async function fitFile(raw,i,bars){
- const b=await new OfflineAudioContext(2,1,sr).decodeAudioData(raw.slice(0)),l=b.getChannelData(0),r=b.getChannelData(b.numberOfChannels>1?1:0)
- if(b.duration<.3||b.duration>60)throw Error('length')
+ const b=await new OfflineAudioContext(2,1,sr).decodeAudioData(raw.slice(0));if(!bars&&b.duration<1.2)return null
+ const l=b.getChannelData(0),r=b.getChannelData(b.numberOfChannels>1?1:0)
+ if(b.duration>60)throw Error('length')
  if(!bars)bars=[1,2,4].sort((x,y)=>Math.abs(Math.log(x*240/88/b.duration))-Math.abs(Math.log(y*240/88/b.duration)))[0]
  const [L,R]=fitLoop([l,r],Math.round(sr*bars*240/88)),loud=loudness(L,R);if(!(loud>1e-5))throw Error('silent')
  let peak=0;for(const x of [L,R])for(let j=0;j<x.length;j++)peak=Math.max(peak,Math.abs(x[j]))
  const g=Math.min((i<30?.146:.185)/loud,.9/peak);for(const x of [L,R])for(let j=0;j<x.length;j++)x[j]*=g
  L.right=R;return{bars,data:L}
 }
+// 1回だけ鳴る音（先頭の無音は切り、6秒まで）。音が入っていなければ null
+async function shot(raw,name){
+ const b=await new OfflineAudioContext(1,1,sr).decodeAudioData(raw.slice(0));let data=b.getChannelData(0).slice(0,6*sr),peak=0
+ for(const v of data)peak=Math.max(peak,Math.abs(v))
+ if(peak<.00001)return null
+ const j=data.findIndex(v=>Math.abs(v)>peak*.018),p={full:data.map(v=>v*.82/peak),name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true}
+ cutOut(p,j-150,data.length);return p
+}
+function keepShot(i,p){if(bank[i].record||i>=25)quietPad(i);bank[i]=p;if(i>=25)shelve(i).catch(()=>{});refreshPad(i);return storePad(i)}
 function quietPad(i){if(ac)cut(i);history=history.filter(e=>e.i!==i);if(!history.length&&playing&&!rec)stop();indicators()}
 function setLoop(i,v){bank[i]={name:v.name,record:true,added:true,bars:v.bars,raw:v.raw,rate:1,level:1,reverse:false,data:v.data};refreshPad(i)}
 async function keepLoop(i,v){
@@ -1049,10 +1059,10 @@ async function loopsIn(files,i){
  const msg=$('msg'),say=t=>{if(msg.isConnected)msg.textContent=t;$('status').textContent=t},list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))
  const row=physical(i),room=5-row%5,bad=[];let done=0,lost=false
  for(const f of list.slice(0,room)){
-  say('入れています… '+(done+bad.length+1)+' / '+Math.min(list.length,room));await wait(30)
-  try{const to=slot(row+done),raw=await f.arrayBuffer();if(!await keepLoop(to,{name:loopName(f.name),raw,...await fitFile(raw,to)}))lost=true;done++}catch{bad.push(f.name)}
+  say('読み込み中… '+(done+bad.length+1)+' / '+Math.min(list.length,room));await wait(30)
+  try{const to=slot(row+done),raw=await f.arrayBuffer(),name=loopName(f.name),fit=await fitFile(raw,to);if(fit){if(!await keepLoop(to,{name,raw,...fit}))lost=true}else{const p=await shot(raw,name);if(!p)throw Error('silent');if(!keepShot(to,p))lost=true}done++}catch{bad.push(f.name)}
  }
- const notes=[done+'個のループを入れました。'];if(list.length>room)notes.push('右端までの'+room+'個で止めました。');if(bad.length)notes.push('読めなかったファイル：'+bad.join('、'));if(lost)notes.push(noRoom)
+ const notes=[done+'個の素材を読み込みました。'];if(list.length>room)notes.push('右端までの'+room+'個で止めました。');if(bad.length)notes.push('読めなかったファイル：'+bad.join('、'));if(lost)notes.push(noRoom)
  select(i);if(done&&notes.length===1&&msg.isConnected)modal.close();say(notes.join(''))
 }
 ;(async()=>{try{
@@ -1064,22 +1074,22 @@ async function loopsIn(files,i){
 paint();select(25);$('status').textContent='A  フレーズ　＋　B  ドラム'
 $('edit').onclick=()=>{
  let i=chosen,p=bank[i]
- openPanel('PAD '+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button>'+(i>=25?'<input hidden id="loopfile" type="file" multiple accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac"><button id="loopin">↻ ループを入れる</button>'+(vacant(i)?'':'<button id="blank">空にする</button>')+(p.added?'<p id="bars">小節数　'+[1,2,4,8].map(n=>'<button data-n="'+n+'"'+(n===p.bars?' class="orange"':'')+'>'+n+'</button>').join(' ')+'</p>':'')+'<small>「ループを入れる」は、いくつか選ぶと右隣へ順に入ります。速さは自動で揃います。「1回鳴る音」とマイク録音は、最大6秒です。</small>':'')+'<small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
+ openPanel('PAD '+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">素材を読み込む</button><button id="mic">● マイク録音</button>'+(i>=25?'<input hidden id="loopfile" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.m4a,.aif,.aiff,.flac"><button id="loopin">素材を読み込む</button>'+(vacant(i)?'':'<button id="blank">空にする</button>')+(p.added?'<p id="bars">小節数　'+[1,2,4,8].map(n=>'<button data-n="'+n+'"'+(n===p.bars?' class="orange"':'')+'>'+n+'</button>').join(' ')+' <button data-n="0">1回だけ</button></p>':'')+'<small>素材はいくつか選べて、右隣へ順に入ります。長い音はくり返し、1秒ほどの短い音は1回だけ鳴ります。マイク録音は6秒までです。</small>':'')+'<small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
  const msg=$('msg')
  if(p.record){for(const id of p.added?['listen']:['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは「'+p.name+'」のループが入っています。替えても、いつでも元に戻せます。'}
- if(p.added){$('reset').textContent='外す';msg.textContent='自分で入れたループ「'+p.name+'」です。外すと'+(own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。回り方が速すぎる・遅すぎる時は、小節数を変えてください。'}
+ if(p.added){$('reset').textContent='外す';msg.textContent='自分で入れた「'+p.name+'」です。外すと'+(own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。速すぎる・遅すぎる時は小節数を、くり返したくない時は「1回だけ」を選んでください。'}
  if(i>=25){
- // LOOPS では、ループを入れるのが主役
- $('mic').before($('loopin'),$('import'));$('loopin').classList.add('orange');$('import').classList.remove('orange');$('import').textContent='1回鳴る音を入れる'
+ // LOOPS の読み込み口は1つ。長さで、くり返す音と1回だけの音に分かれる
+ $('mic').before($('loopin'));$('loopin').classList.toggle('orange',!p.custom);$('import').hidden=true
  if(vacant(i)){$('listen').hidden=true;$('reset').hidden=!!own.get(i)?.empty;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは空のパッドです。'}
  $('loopin').onclick=()=>{start();$('loopfile').click()}
  $('loopfile').onchange=e=>{if(e.target.files.length)loopsIn(e.target.files,i)}
  if($('blank'))$('blank').onclick=()=>{quietPad(i);bank[i]=nothing();storePad(i);shelve(i).catch(()=>{});refreshPad(i);modal.close();$('status').textContent=tag(i)+' を空にしました'}
- if(p.added)for(const b of $('bars').querySelectorAll('button'))b.onclick=async()=>{msg.textContent='揃え直しています…';await wait(30);try{const ok=await keepLoop(i,{name:p.name,raw:p.raw,...await fitFile(p.raw,i,+b.dataset.n)});if(modal.open){$('edit').onclick();if(!ok)$('msg').textContent=noRoom}hit(i)}catch{msg.textContent='揃え直せませんでした。'}}
+ if(p.added)for(const b of $('bars').querySelectorAll('button'))b.onclick=async()=>{msg.textContent='揃え直しています…';await wait(30);try{const n=+b.dataset.n;let ok;if(!n){const q=await shot(p.raw,p.name);ok=keepShot(i,q)}else ok=await keepLoop(i,{name:p.name,raw:p.raw,...await fitFile(p.raw,i,n)});if(modal.open){$('edit').onclick();if(!ok)$('msg').textContent=noRoom}hit(i)}catch{msg.textContent='揃え直せませんでした。'}}
  }
  if(p.custom){
  trimmer(p,i)
- $('mic').textContent='● 録り直す';$('import').textContent='ファイルと入れ替える';$('reset').textContent='外す';$('mic').classList.add('orange');$('import').classList.remove('orange')
+ $('mic').textContent='● 録り直す';$('import').textContent='素材を読み込む';$('reset').textContent='外す';$('mic').classList.add('orange');$('import').classList.remove('orange')
  msg.textContent='いまは自分の音「'+p.name+'」が入っています。録り直すと入れ替わり、外すと'+(i===14||own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。'
  }
  $('rate').value=Math.round(12*Math.log2(p.rate));$('pitch').textContent=$('rate').value
@@ -1095,16 +1105,10 @@ $('edit').onclick=()=>{
  try{
  msg.textContent='読み込み中…'
  if(blob.size>64000000)throw Error()
- let ctx=new OfflineAudioContext(1,1,sr),b=await ctx.decodeAudioData(await blob.arrayBuffer())
- let data=b.getChannelData(0).slice(0,6*sr),peak=0
- for(let v of data)peak=Math.max(peak,Math.abs(v))
- if(peak<.00001){msg.textContent='音が入っていません。';return}
- let j=data.findIndex(v=>Math.abs(v)>peak*.018)
- data=data.map(v=>v*.82/peak)
+ const q=await shot(await blob.arrayBuffer(),name)
+ if(!q){msg.textContent='音が入っていません。';return}
  if(!msg.isConnected)return
- if(p.record){cut(i);history=history.filter(e=>e.i!==i);if(!history.length&&playing&&!rec)stop()}
- bank[i]={full:data,name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true};cutOut(bank[i],j-150,data.length)
- if(i>=25)shelve(i).catch(()=>{});refreshPad(i);hit(i);const kept=storePad(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
+ const kept=keepShot(i,q);hit(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
  }catch{msg.textContent='このファイルを読めません。短い WAV や MP3 を試してください。'}
  }
  $('file').onchange=e=>{let f=e.target.files[0];if(f)loadSound(f,f.name.replace(/\.[^.]+$/,''))}
@@ -1129,7 +1133,7 @@ $('edit').onclick=()=>{
  if(recorder.state!=='recording'){clearInterval(clock);return}
  if(left<=0)recorder.stop()
  },50)
- }catch{if(take===mine)take=null;audioMode('playback');msg.textContent='マイクが使えません。録音アプリで録って「ファイルから」で読み込めます。'}
+ }catch{if(take===mine)take=null;audioMode('playback');msg.textContent='マイクが使えません。録音アプリで録って「素材を読み込む」で入れられます。'}
  }
 }
 </script>
