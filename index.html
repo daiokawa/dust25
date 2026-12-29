@@ -361,8 +361,21 @@ const bank=names.map((name,i)=>({name,data:synth(i),rate:1,level:1,reverse:false
 let crates=true
 const slot=i=>crates&&i<10?(i===3?29:i===4?28:25+i):i, physical=i=>i===28?4:i===29?3:i>=25?i-25:i
 const tag=i=>i>=25?(i<30?'A':'B')+(1+physical(i)%5):String(i+1).padStart(2,'0')
-const factory=i=>i>=25?{name:titles[i-25],record:true,data:press(i-25),rate:1,level:1,reverse:false}:{name:names[i],data:synth(i),rate:1,level:1,reverse:false}
-const speed=p=>p.rate*(p.record?p.data.length/sr*bpm/480:1)
+// 手元だけの版は、id="mine" の JSON で LOOPS のパッドを差し替える（i・name・bars・l・r、または empty）
+const own=new Map(JSON.parse($('mine')?.textContent||'[]').map(o=>[o.i,o]))
+const unpack=b=>Float32Array.from(new Int16Array(Uint8Array.from(atob(b),x=>x.charCodeAt(0)).buffer),x=>x/32767)
+function loopPad(i){
+ const o=own.get(i),base={rate:1,level:1,reverse:false}
+ if(!o)return{name:titles[i-25],record:true,data:press(i-25),...base}
+ if(o.empty)return nothing()
+ const data=unpack(o.l);data.right=unpack(o.r)
+ return{name:o.name,record:true,bars:o.bars,data,...base}
+}
+const nothing=()=>({name:'＋ SAMPLE',empty:true,data:new Float32Array(3200),rate:1,level:1,reverse:false})
+const vacant=i=>!bank[i].custom&&(i===14||!!bank[i].empty)
+const barsOf=p=>p.record&&p.bars||2
+const factory=i=>i>=25?loopPad(i):{name:names[i],data:synth(i),rate:1,level:1,reverse:false}
+const speed=p=>p.rate*(p.record?p.data.length/sr*bpm/(240*barsOf(p)):1)
 const recordIcon='M12 2a10 10 0 100 20 10 10 0 000-20m0 7a3 3 0 100 6 3 3 0 000-6M5 12a7 7 0 017-7m7 7a7 7 0 01-7 7'
 const breakIcon='M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-10v6'
 function paint(){
@@ -464,7 +477,7 @@ function flash(i){
 function select(i){
  chosen=i;let p=bank[i];pads.forEach((el,j)=>el.classList.remove('sel'))
  $('no').textContent=tag(i);$('name').textContent=p.name
- $('edit').textContent=p.custom?'録り直す・外す':'＋ SAMPLE';$('edit').classList.toggle('mine',!!p.custom);$('clock').textContent=p.record?'2 BARS':(p.data.length/sr/p.rate).toFixed(2)+' s'
+ $('edit').textContent=p.custom?'録り直す・外す':p.added?'替える・外す':'＋ SAMPLE';$('edit').classList.toggle('mine',!!(p.custom||p.added));$('clock').textContent=p.record?barsOf(p)+' BARS':vacant(i)?'--':(p.data.length/sr/p.rate).toFixed(2)+' s'
  $('rev').classList.toggle('on',p.reverse)
  dirty=true;display()
 }
@@ -511,7 +524,7 @@ document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<quiet){e
 let lastCat=10
 function hit(i){
  if(i>=10&&i<=13&&!bank[i].custom)lastCat=i
- start();if(i===14&&!bank[i].custom){duration=0;select(i);$('edit').click();return}
+ start();if(vacant(i)){duration=0;select(i);$('edit').click();return}
  if(bank[i].record){trigger(i);return}let now=ac.currentTime
  if(rec&&!playing)run(true)
  sound(i,now);flash(i)
@@ -850,7 +863,7 @@ $('wave').onpointerdown=()=>{
 }
 window.addEventListener('resize',()=>{dirty=true;display()})
 window.onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('panel').open)return;let i=padKeys.indexOf(e.key.toLowerCase());if(i>=0)hit(slot(i));if(e.code==='Space'){e.preventDefault();$('play').click()}}
-titles.forEach((name,k)=>bank.push({name,record:true,rate:1,reverse:false,level:1,data:press(k)}))
+titles.forEach((_,k)=>bank.push(factory(25+k)))
 select(20)
 </script>
 <script>
@@ -888,7 +901,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>LOOPS では「ループを入れる」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
@@ -898,26 +911,28 @@ $('clear').onclick=()=>{history=[];stop()}
  $('speed').textContent=bpm;update()
  }
  $('tempo').onclick=()=>{
- openPanel('LOOP / 2小節','<button id="save">↓ WAV 保存</button><small id="note">録音した2小節を保存できます。</small>')
+ const long=longest();openPanel('LOOP / '+long+'小節','<button id="save">↓ WAV 保存</button><small id="note">録音した'+long+'小節を保存できます。</small>')
  $('save').onclick=async()=>{
  if(!history.length){$('note').textContent='先に REC で録音してください。';return}
  $('save').disabled=true;$('note').textContent='書き出し中…'
  try{await bounce();if($('note'))$('note').textContent='WAV を書き出しました。'}catch(e){if($('note'))$('note').textContent='書き出せませんでした。'}finally{if($('save'))$('save').disabled=false}
  }
 }
+// 4小節のループが鳴っている時は、書き出しも4小節にする
+function longest(){return Math.max(2,...history.map(e=>barsOf(bank[e.i])))}
 async function bounce(){
- const rate=44100,n=Math.round(32*step()*rate),o=new OfflineAudioContext(2,n*3,rate)
+ const rate=44100,long=longest(),turns=long/2,n=Math.round(32*turns*step()*rate),o=new OfflineAudioContext(2,n*3,rate)
  let f=o.createBiquadFilter(),dl=o.createDelay(2),fb=o.createGain(),w=o.createGain(),cp=o.createDynamicsCompressor()
  f.frequency.value=filter.frequency.value;f.Q.value=filter.Q.value;dl.delayTime.value=45/bpm;w.gain.value=fx.delay?.37:0;fb.gain.value=fx.delay?.42:0
  cp.threshold.value=-7;cp.ratio.value=7;cp.attack.value=.005;cp.release.value=.08;cp.knee.value=8
  f.connect(cp).connect(o.destination);f.connect(dl).connect(w).connect(cp);dl.connect(fb).connect(dl)
  const exportRows=makeMixer(o,f)
  let prev={}
- for(let j=0;j<3;j++)for(let {k,i} of [...history].sort((a,b)=>a.k-b.k)){
- let t=(j+k/32)*n/rate,key=i>=23&&i<25?23:i>=5&&i<=8?5:i,p=bank[i]
+ for(let j=0;j<3*turns;j++)for(let {k,i} of [...history].sort((a,b)=>a.k-b.k)){
+ let t=(j+k/32)*n/turns/rate,key=i>=23&&i<25?23:i>=5&&i<=8?5:i,p=bank[i]
  if(p.record&&j>0)continue;if(prev[key])release(prev[key],t)
  let src=o.createBufferSource(),g=o.createGain();src.buffer=buffer(p);src.playbackRate.value=speed(p);g.gain.value=p.level*padGain(i)
- src.connect(g).connect(exportRows[rowOf(i)]);if(p.record){src.loop=true;src.playbackRate.value=src.buffer.duration*rate/n}src.start(t);prev[key]={src,g}
+ src.connect(g).connect(exportRows[rowOf(i)]);if(p.record){src.loop=true;src.playbackRate.value=src.buffer.duration*rate*long/barsOf(p)/n}src.start(t);prev[key]={src,g}
  }
  const render=await o.startRendering(),data=new Float32Array(2*n),bytes=new ArrayBuffer(44+n*4),v=new DataView(bytes)
  for(let c=0;c<2;c++){let pcm=render.getChannelData(c);for(let j=0;j<n;j++)data[2*j+c]=pcm[2*n+j]}
@@ -930,6 +945,7 @@ async function bounce(){
 function padKey(i){return i===14?'dust25-user15':i>=10&&i<=13?'dust25cat-'+[12,13,14,10][i-10]:'dust25p'+i}
 function storePad(i){
  try{let p=bank[i],obj={name:p.name,rate:p.rate,level:p.level,reverse:p.reverse}
+ if(p.empty)obj.empty=true
  if(p.custom){
  let bytes=new Uint8Array(Int16Array.from(p.full,x=>x*32767).buffer),s=''
  for(let k=0;k<bytes.length;k+=8192)s+=String.fromCharCode(...bytes.subarray(k,k+8192))
@@ -941,6 +957,7 @@ function storePad(i){
 function refreshPad(i){pads[physical(i)].querySelector('strong').textContent=bank[i].name;if(i>=25)paint();select(i)}
 for(let i of bank.keys())try{
  let p=JSON.parse(localStorage.getItem(padKey(i)))
+ if(p?.empty&&i>=25){bank[i]=nothing();continue}
  if(!p||(i>=25||[10,11,12,13,16,17,18].includes(i))&&!p.samples)continue
  if(p.samples){
  p.full=Float32Array.from(new Int16Array(Uint8Array.from(atob(p.samples),x=>x.charCodeAt(0)).buffer),x=>x/32767)
@@ -948,16 +965,122 @@ for(let i of bank.keys())try{
  }
  Object.assign(bank[i],p);if(slot(physical(i))===i)pads[physical(i)].querySelector('strong').textContent=p.name
 }catch{}
+// ループの長さを、音程を変えずに n サンプルへ揃える（周波数ごとの位相をつなぐ方法）
+function fitLoop(chs,n,N=2048,near=.25,over=1.4){
+ const H=N/8,M=chs[0].length,F=N/2+1,win=Float32Array.from({length:N},(_,j)=>.5-.5*Math.cos(2*Math.PI*j/N))
+ const cos=new Float64Array(N/2),sin=new Float64Array(N/2),rev=new Uint16Array(N)
+ for(let j=0;j<N/2;j++){cos[j]=Math.cos(2*Math.PI*j/N);sin[j]=Math.sin(2*Math.PI*j/N)}
+ for(let j=0;j<N;j++)rev[j]=rev[j>>1]>>1|(j&1?N/2:0)
+ function fft(a,b){
+  for(let j=0;j<N;j++){const k=rev[j];if(k>j){let t=a[j];a[j]=a[k];a[k]=t;t=b[j];b[j]=b[k];b[k]=t}}
+  for(let s=2;s<=N;s*=2){const h=s/2,q=N/s;for(let j=0;j<N;j+=s)for(let k=0;k<h;k++){const c=cos[k*q],d=-sin[k*q],u=j+k,v=u+h,x=a[v]*c-b[v]*d,y=a[v]*d+b[v]*c;a[v]=a[u]-x;b[v]=b[u]-y;a[u]+=x;b[u]+=y}}
+ }
+ // 左右を1回の計算で済ませる（実部に左、虚部に右）
+ const A=new Float64Array(N),B=new Float64Array(N)
+ function look(at,X){
+  const o=Math.round(at)-N/2;for(let j=0;j<N;j++){const i=((o+j)%M+M)%M;A[j]=chs[0][i]*win[j];B[j]=chs[1][i]*win[j]}
+  fft(A,B)
+  for(let k=0;k<F;k++){const q=(N-k)%N;X[0][k]=.5*(A[k]+A[q]);X[1][k]=.5*(B[k]-B[q]);X[2][k]=.5*(B[k]+B[q]);X[3][k]=.5*(A[q]-A[k])}
+ }
+ const set=()=>[0,1,2,3].map(()=>new Float64Array(F)),X=set(),P=set(),Y=set(),mag=new Float64Array(F)
+ const pre=N,total=n+2*pre,out=[new Float32Array(total),new Float32Array(total)],norm=new Float32Array(total)
+ let first=true,avg=0
+ for(let t=0;t+N<=total;t+=H){
+  const at=(t+N/2-pre)*M/n;look(at,X);look(at-H,P)
+  let rise=0,sum=1e-9
+  for(let k=0;k<F;k++){mag[k]=Math.hypot(X[0][k],X[1][k])+Math.hypot(X[2][k],X[3][k]);const o=Math.hypot(P[0][k],P[1][k])+Math.hypot(P[2][k],P[3][k]);rise+=Math.max(0,mag[k]-o);sum+=mag[k]}
+  // 音の立ち上がりでは位相を元に戻し、アタックをにじませない
+  const hit=rise/sum,fresh=first||hit>near&&hit>over*avg;avg+=.15*(hit-avg)
+  if(fresh)for(let c=0;c<4;c++)Y[c].set(X[c])
+  else for(const c of [0,2]){
+   const g=k=>k<0||k>=F?0:mag[k],top=k=>g(k)>=g(k-1)&&g(k)>g(k+1)&&g(k)>=g(k-2)&&g(k)>g(k+2)
+   for(let k=0;k<F;k++)mag[k]=X[c][k]**2+X[c+1][k]**2
+   let from=0,peak=0;while(peak<F-1&&!top(peak))peak++
+   while(from<F){
+    // 山から次の山との谷までを、同じだけ回す
+    let next=peak+1,end=F;while(next<F&&!top(next))next++
+    if(next<F){end=peak+1;for(let j=peak+1;j<=next;j++)if(mag[j]<mag[end])end=j}
+    let re=Y[c][peak]*P[c][peak]+Y[c+1][peak]*P[c+1][peak],im=Y[c+1][peak]*P[c][peak]-Y[c][peak]*P[c+1][peak]
+    const l=Math.hypot(re,im);if(l>1e-20){re/=l;im/=l}else{re=1;im=0}
+    for(let j=from;j<end;j++){const a=X[c][j],b=X[c+1][j];Y[c][j]=a*re-b*im;Y[c+1][j]=a*im+b*re}
+    from=end;peak=next
+   }
+  }
+  first=false
+  for(let k=0;k<F;k++){A[k]=Y[0][k]-Y[3][k];B[k]=-(Y[1][k]+Y[2][k]);if(k&&k<N/2){A[N-k]=Y[0][k]+Y[3][k];B[N-k]=-(Y[2][k]-Y[1][k])}}
+  fft(A,B)
+  for(let j=0;j<N;j++){out[0][t+j]+=A[j]/N*win[j];out[1][t+j]-=B[j]/N*win[j];norm[t+j]+=win[j]*win[j]}
+ }
+ // 終わりを、1周前の頭の直前につないで輪にする
+ return out.map(o=>{for(let j=0;j<total;j++)o[j]/=Math.max(.2,norm[j]);const y=o.slice(pre,pre+n);for(let j=0;j<480;j++){const w=(j+1)/480;y[n-480+j]=y[n-480+j]*(1-w)+o[pre-480+j]*w}return y})
+}
+// 自分で入れたループは、このブラウザの中（IndexedDB）にだけ残す
+const shelf=()=>new Promise((ok,no)=>{const q=indexedDB.open('dust25',1);q.onupgradeneeded=()=>q.result.createObjectStore('loops');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})
+async function shelve(i,v){
+ const db=await shelf()
+ try{await new Promise((ok,no)=>{const t=db.transaction('loops','readwrite'),o=t.objectStore('loops');if(v)o.put(v,i);else o.delete(i);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})}finally{db.close()}
+}
+// 聞こえる大きさ（低音を軽く、高めを重く見て平均する）
+function loudness(l,r){
+ let sum=0
+ for(const x of [l,r]){let h=0,s=0;for(let j=0;j<x.length;j++){h+=.0075*(x[j]-h);const y=x[j]-h;s+=.28*(y-s);sum+=(y+.58*(y-s))**2}}
+ return Math.sqrt(sum/l.length)
+}
+// ファイルを 88BPM の1・2・4・8小節に揃える。小節数を指定しない時は、元の速さにいちばん近いもの
+async function fitFile(raw,i,bars){
+ const b=await new OfflineAudioContext(2,1,sr).decodeAudioData(raw.slice(0)),l=b.getChannelData(0),r=b.getChannelData(b.numberOfChannels>1?1:0)
+ if(b.duration<.3||b.duration>60)throw Error('length')
+ if(!bars)bars=[1,2,4].sort((x,y)=>Math.abs(Math.log(x*240/88/b.duration))-Math.abs(Math.log(y*240/88/b.duration)))[0]
+ const [L,R]=fitLoop([l,r],Math.round(sr*bars*240/88)),loud=loudness(L,R);if(!(loud>1e-5))throw Error('silent')
+ let peak=0;for(const x of [L,R])for(let j=0;j<x.length;j++)peak=Math.max(peak,Math.abs(x[j]))
+ const g=Math.min((i<30?.146:.185)/loud,.9/peak);for(const x of [L,R])for(let j=0;j<x.length;j++)x[j]*=g
+ L.right=R;return{bars,data:L}
+}
+function quietPad(i){if(ac)cut(i);history=history.filter(e=>e.i!==i);if(!history.length&&playing&&!rec)stop();indicators()}
+function setLoop(i,v){bank[i]={name:v.name,record:true,added:true,bars:v.bars,raw:v.raw,rate:1,level:1,reverse:false,data:v.data};refreshPad(i)}
+async function keepLoop(i,v){
+ quietPad(i);setLoop(i,v);try{localStorage.removeItem(padKey(i))}catch{}
+ const pack=x=>Int16Array.from(x,n=>n*32767)
+ try{await shelve(i,{name:v.name,bars:v.bars,raw:v.raw,l:pack(v.data),r:pack(v.data.right)});return true}catch{return false}
+}
+const loopName=f=>f.replace(/\.[^.]+$/,'').replace(/^looperman-[a-z]-\d+-\d+-/i,'').replace(/^\d{1,2}[-_. ]+/,'').replace(/[-_]+/g,' ').trim().toUpperCase().slice(0,10).trim()||'LOOP'
+// 選んだパッドから右へ、ファイル名の順に入れる
+async function loopsIn(files,i){
+ const msg=$('msg'),say=t=>{if(msg.isConnected)msg.textContent=t;$('status').textContent=t},list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))
+ const row=physical(i),room=5-row%5,bad=[];let done=0,lost=false
+ for(const f of list.slice(0,room)){
+  say('入れています… '+(done+bad.length+1)+' / '+Math.min(list.length,room));await wait(30)
+  try{const to=slot(row+done),raw=await f.arrayBuffer();if(!await keepLoop(to,{name:loopName(f.name),raw,...await fitFile(raw,to)}))lost=true;done++}catch{bad.push(f.name)}
+ }
+ const notes=[done+'個のループを入れました。'];if(list.length>room)notes.push('右端までの'+room+'個で止めました。');if(bad.length)notes.push('読めなかったファイル：'+bad.join('、'));if(lost)notes.push(noRoom)
+ select(i);if(done&&notes.length===1&&msg.isConnected)modal.close();say(notes.join(''))
+}
+;(async()=>{try{
+ const db=await shelf(),o=db.transaction('loops').objectStore('loops'),get=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=no})
+ const [keys,all]=await Promise.all([get(o.getAllKeys()),get(o.getAll())]);db.close()
+ const was=chosen;keys.forEach((i,k)=>{if(!bank[i]||i<25||bank[i].custom||history.some(e=>e.i===i))return;const v=all[k],open=x=>Float32Array.from(x,n=>n/32767),data=open(v.l);data.right=open(v.r);setLoop(i,{...v,data})})
+ if(keys.length)select(was)
+}catch{}})()
 paint();select(25);$('status').textContent='A  フレーズ　＋　B  ドラム'
 $('edit').onclick=()=>{
  let i=chosen,p=bank[i]
- openPanel('PAD '+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button><small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
+ openPanel('PAD '+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">ファイルから</button><button id="mic">● マイク録音</button>'+(i>=25?'<input hidden id="loopfile" type="file" multiple accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac"><button id="loopin">↻ ループを入れる</button>'+(vacant(i)?'':'<button id="blank">空にする</button>')+(p.added?'<p id="bars">小節数　'+[1,2,4,8].map(n=>'<button data-n="'+n+'"'+(n===p.bars?' class="orange"':'')+'>'+n+'</button>').join(' ')+'</p>':'')+'<small>「ループを入れる」は、いくつか選ぶと右隣へ順に入ります。速さは自動で揃います。「1回鳴る音」とマイク録音は、最大6秒です。</small>':'')+'<small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
  const msg=$('msg')
- if(p.record){for(const id of ['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは「'+p.name+'」のループが入っています。音を入れると、押した時に1回鳴るパッドに替わります（最大6秒）。元のループには、いつでも戻せます。'}
+ if(p.record){for(const id of p.added?['listen']:['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは「'+p.name+'」のループが入っています。替えても、いつでも元に戻せます。'}
+ if(p.added){$('reset').textContent='外す';msg.textContent='自分で入れたループ「'+p.name+'」です。外すと'+(own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。回り方が速すぎる・遅すぎる時は、小節数を変えてください。'}
+ if(i>=25){
+ // LOOPS では、ループを入れるのが主役
+ $('mic').before($('loopin'),$('import'));$('loopin').classList.add('orange');$('import').classList.remove('orange');$('import').textContent='1回鳴る音を入れる'
+ if(vacant(i)){$('listen').hidden=true;$('reset').hidden=!!own.get(i)?.empty;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは空のパッドです。'}
+ $('loopin').onclick=()=>{start();$('loopfile').click()}
+ $('loopfile').onchange=e=>{if(e.target.files.length)loopsIn(e.target.files,i)}
+ if($('blank'))$('blank').onclick=()=>{quietPad(i);bank[i]=nothing();storePad(i);shelve(i).catch(()=>{});refreshPad(i);modal.close();$('status').textContent=tag(i)+' を空にしました'}
+ if(p.added)for(const b of $('bars').querySelectorAll('button'))b.onclick=async()=>{msg.textContent='揃え直しています…';await wait(30);try{const ok=await keepLoop(i,{name:p.name,raw:p.raw,...await fitFile(p.raw,i,+b.dataset.n)});if(modal.open){$('edit').onclick();if(!ok)$('msg').textContent=noRoom}hit(i)}catch{msg.textContent='揃え直せませんでした。'}}
+ }
  if(p.custom){
  trimmer(p,i)
  $('mic').textContent='● 録り直す';$('import').textContent='ファイルと入れ替える';$('reset').textContent='外す';$('mic').classList.add('orange');$('import').classList.remove('orange')
- msg.textContent='いまは自分の音「'+p.name+'」が入っています。録り直すと入れ替わり、外すと'+(i===14?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。'
+ msg.textContent='いまは自分の音「'+p.name+'」が入っています。録り直すと入れ替わり、外すと'+(i===14||own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。'
  }
  $('rate').value=Math.round(12*Math.log2(p.rate));$('pitch').textContent=$('rate').value
  $('level').value=p.level*100
@@ -965,8 +1088,8 @@ $('edit').onclick=()=>{
  $('level').oninput=e=>{p.level=e.target.value/100;select(i)}
  $('level').onchange=$('rate').onchange=()=>storePad(i)
  $('listen').onclick=()=>{start();sound(i,ac.currentTime)}
- $('reset').onclick=()=>{if(p.custom&&!$('reset').armed){$('reset').armed=true;$('reset').classList.add('orange');$('reset').textContent='もう一度押すと外れます';return}
- bank[i]=factory(i);storePad(i);refreshPad(i);modal.close();if(i<25&&i!==14)hit(i);else{history=history.filter(e=>e.i!==i);indicators()}}
+ $('reset').onclick=()=>{if((p.custom||p.added)&&!$('reset').armed){$('reset').armed=true;$('reset').classList.add('orange');$('reset').textContent='もう一度押すと外れます';return}
+ if(i>=25)quietPad(i);bank[i]=factory(i);storePad(i);if(i>=25)shelve(i).catch(()=>{});refreshPad(i);modal.close();if(i<25&&i!==14)hit(i);else{history=history.filter(e=>e.i!==i);indicators()}}
  $('import').onclick=()=>{start();$('file').click()}
  async function loadSound(blob,name){
  try{
@@ -981,7 +1104,7 @@ $('edit').onclick=()=>{
  if(!msg.isConnected)return
  if(p.record){cut(i);history=history.filter(e=>e.i!==i);if(!history.length&&playing&&!rec)stop()}
  bank[i]={full:data,name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true};cutOut(bank[i],j-150,data.length)
- refreshPad(i);hit(i);const kept=storePad(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
+ if(i>=25)shelve(i).catch(()=>{});refreshPad(i);hit(i);const kept=storePad(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
  }catch{msg.textContent='このファイルを読めません。短い WAV や MP3 を試してください。'}
  }
  $('file').onchange=e=>{let f=e.target.files[0];if(f)loadSound(f,f.name.replace(/\.[^.]+$/,''))}
