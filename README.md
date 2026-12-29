@@ -18,18 +18,23 @@
 
 ## 中身の地図
 
-すべて `index.html` の1枚に入っています。2MBの大半は、録音データ（JSON）の1行です。
+すべて `index.html` の1枚に入っています。4MBの大半は、録音データ（JSON）の2行です。
 
 | 関数 | 役目 |
 |---|---|
 | `synth` | 単音パッドの音 |
-| `lounge`・`velvet`・`press` | A・B段の2小節ループを計算で作る |
+| `tune` | A段の4小節ループ（`id="mine"` の MP3）を開く |
+| `press` | B段の2小節ドラムを計算で作る |
 | `trigger`・`sound`・`tick` | ループの切り替え、発音、拍の管理 |
 | `fitLoop`・`loopsIn` | 手持ちのループの速さを揃えて、パッドに並べる |
 | `kitten`・`paintSky` | 眠っている猫と街の絵 |
 | `bounce` | WAV の書き出し |
 
-曲を足すなら `velvetLead` が手がかりになります。`[位置(16分), 音の高さ(MIDI), 長さ, 強さ]` の並びを書き換えると、旋律が変わります。
+`id="mine"` の行を消すと、A段は計算で作った以前の5曲（`lounge`・`velvet`）に戻ります。`velvetLead` の `[位置(16分), 音の高さ(MIDI), 長さ, 強さ]` を書き換えると、旋律を変えられます。
+
+## A段の5曲
+
+FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI は、このサンプラーのために [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) で作り、選び、88 BPM に仕上げたオリジナルです。既存の曲や、ほかの方のループは使っていません。
 
 ## 録音の出典
 
