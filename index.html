@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d7d6ca"><title>DUST 25 • Pocket sampler</title>
-<meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="canonical" href="https://dust25.vercel.app/">
+<meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="canonical" href="https://dust25.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dust25.vercel.app/"><meta property="og:title" content="DUST 25 • Pocket sampler"><meta property="og:description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。">
 <meta property="og:image" content="https://dust25.vercel.app/og.png?v=3"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=3">
@@ -61,6 +61,7 @@ main{gap:1.04dvh}
 .mixline input,.mixline #vol{flex:1;min-width:0;width:0;accent-color:#2c2c2c;touch-action:none;height:100%;margin:0}
 .mixline #b{accent-color:#e55623}
 .pad svg{height:min(4dvh,6cqw)}
+.pad.drop,.waiting .pad{outline:3px solid #ff8a4d;outline-offset:-3px}.waiting .pad{animation:call 1.1s infinite alternate}.pad *{pointer-events:none}@keyframes call{to{outline-color:#ff8a4d44}}@media(prefers-reduced-motion:reduce){.waiting .pad{animation:none}}
 </style>
 <main>
 <header><h1><i></i>DUST<b>25</b></h1><div id="switch"><button id="crate" class="active">LOOPS</button><button id="kit">HITS</button></div><span class="mono mark">POCKET SAMPLER</span><button id="help">?</button></header>
@@ -901,7 +902,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>LOOPS では「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>LOOPS の A はフレーズ、B はドラム。各段から1枚ずつ選び、もう一度押すと外せます。HITS で単音に切り替えます。</p><p>まず下の段で KICK と SNARE を叩いてみてください。上の2段はコードとベース。猫の画面を押すと、最後に押した猫の声かゴロゴロが鳴ります。初めは MEOW A です。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>どのパッドも、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>LOOPS では「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE はそのパッドだけ、ほかの FX は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。数字をタップすると100%に戻ります。LOOPS と HITS で共通です。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
@@ -1056,20 +1057,62 @@ async function keepLoop(i,v){
 const loopName=f=>f.replace(/\.[^.]+$/,'').replace(/^looperman-[a-z]-\d+-\d+-/i,'').replace(/^\d{1,2}[-_. ]+/,'').replace(/[-_]+/g,' ').trim().toUpperCase().slice(0,10).trim()||'LOOP'
 // 選んだパッドから右へ、ファイル名の順に入れる
 async function loopsIn(files,i){
- const msg=$('msg'),say=t=>{if(msg.isConnected)msg.textContent=t;$('status').textContent=t},list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))
+ const msg=modal.open?$('msg'):null,say=t=>{if(msg?.isConnected)msg.textContent=t;$('status').textContent=t},list=[...files].sort((a,b)=>a.name.localeCompare(b.name,'ja',{numeric:true}))
  const row=physical(i),room=5-row%5,bad=[];let done=0,lost=false
  for(const f of list.slice(0,room)){
   say('読み込み中… '+(done+bad.length+1)+' / '+Math.min(list.length,room));await wait(30)
-  try{const to=slot(row+done),raw=await f.arrayBuffer(),name=loopName(f.name),fit=await fitFile(raw,to);if(fit){if(!await keepLoop(to,{name,raw,...fit}))lost=true}else{const p=await shot(raw,name);if(!p)throw Error('silent');if(!keepShot(to,p))lost=true}done++}catch{bad.push(f.name)}
+  try{const to=slot(row+done),raw=await f.arrayBuffer(),name=loopName(f.name),fit=to>=25?await fitFile(raw,to):null;if(fit){if(!await keepLoop(to,{name,raw,...fit}))lost=true}else{const p=await shot(raw,name);if(!p)throw Error('silent');if(!keepShot(to,p))lost=true}done++}catch{bad.push(f.name)}
  }
  const notes=[done+'個の素材を読み込みました。'];if(list.length>room)notes.push('右端までの'+room+'個で止めました。');if(bad.length)notes.push('読めなかったファイル：'+bad.join('、'));if(lost)notes.push(noRoom)
- select(i);if(done&&notes.length===1&&msg.isConnected)modal.close();say(notes.join(''))
+ select(i);if(done&&notes.length===1&&msg?.isConnected)modal.close();say(notes.join(''))
 }
+// 音のファイルを選ぶ。パソコンではダウンロードフォルダから開き、Android では音だけを並べる
+function choose(input,many,got){
+ start()
+ const android=/Android/i.test(navigator.userAgent);if(android)input.accept='audio/*'
+ input.multiple=many;input.onchange=()=>{const f=[...input.files];input.value='';if(f.length)got(f)}
+ if(!window.showOpenFilePicker||android){input.click();return}
+ showOpenFilePicker({id:'dust25',startIn:'downloads',multiple:many,types:[{description:'音のファイル',accept:{'audio/*':['.wav','.mp3','.m4a','.aif','.aiff','.flac','.ogg'],'video/*':['.mp4','.mov']}}]})
+ .then(h=>Promise.all(h.map(x=>x.getFile()))).then(got).catch(e=>{if(e.name!=='AbortError')input.click()})
+}
+// 落とした音・共有で届いた音。パッドの上ならそこへ、そうでなければ次に押したパッドへ入れる
+let arrived=null
+function wantPad(files){
+ arrived=files;document.body.classList.toggle('waiting',!!files)
+ if(files){if(modal.open)modal.close();$('name').textContent='入れるパッドを押す';$('status').textContent=files.length+'個の音が届きました'}
+}
+const isSound=f=>/^(audio|video)\//.test(f.type)||/\.(wav|mp3|m4a|aiff?|flac|ogg)$/i.test(f.name)
+const under=e=>pads.indexOf(e.target.closest?.('.pad'))
+let over=-1
+function glow(j){if(j===over)return;pads[over]?.classList.remove('drop');pads[j]?.classList.add('drop');over=j}
+window.addEventListener('dragover',e=>{if(![...e.dataTransfer.types].includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';glow(modal.open?-1:under(e))})
+window.addEventListener('dragleave',e=>{if(!e.relatedTarget)glow(-1)})
+window.addEventListener('drop',e=>{
+ if(![...e.dataTransfer.types].includes('Files'))return
+ e.preventDefault();glow(-1);const files=[...e.dataTransfer.files].filter(isSound),j=under(e)
+ if(!files.length){$('status').textContent='音のファイルではありません';return}
+ if(modal.open)loopsIn(files,chosen);else if(j>=0)loopsIn(files,slot(j));else wantPad(files)
+})
+// 届いた音を待っている間は、押したパッドを鳴らさずに受け取り先にする
+window.addEventListener('pointerdown',e=>{
+ if(!arrived||e.button)return
+ const j=under(e),files=arrived;if(j<0&&!e.target.closest?.('#crate,#kit')){wantPad(null);select(chosen);$('status').textContent='取りやめました';return}
+ if(j<0)return
+ e.preventDefault();e.stopPropagation();wantPad(null);start();loopsIn(files,slot(j))
+},true)
+// 共有の受け取り口（Android でホーム画面に追加した時）
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})
+if(new URLSearchParams(location.search).has('in'))(async()=>{try{
+ window.history.replaceState(null,'','./')
+ const box=await caches.open('dust25-in'),keys=await box.keys(),files=[]
+ for(const k of keys){const r=await box.match(k);files.push(new File([await r.blob()],decodeURIComponent(r.headers.get('x-name')||'SOUND')));await box.delete(k)}
+ if(files.length)wantPad(files)
+}catch{$('status').textContent='届いた音を開けませんでした'}})()
 ;(async()=>{try{
  const db=await shelf(),o=db.transaction('loops').objectStore('loops'),get=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=no})
  const [keys,all]=await Promise.all([get(o.getAllKeys()),get(o.getAll())]);db.close()
  const was=chosen;keys.forEach((i,k)=>{if(!bank[i]||i<25||bank[i].custom||history.some(e=>e.i===i))return;const v=all[k],open=x=>Float32Array.from(x,n=>n/32767),data=open(v.l);data.right=open(v.r);setLoop(i,{...v,data})})
- if(keys.length)select(was)
+ if(arrived)wantPad(arrived);else if(keys.length)select(was)
 }catch{}})()
 paint();select(25);$('status').textContent='A  フレーズ　＋　B  ドラム'
 $('edit').onclick=()=>{
@@ -1082,8 +1125,7 @@ $('edit').onclick=()=>{
  // LOOPS の読み込み口は1つ。長さで、くり返す音と1回だけの音に分かれる
  $('mic').before($('loopin'));$('loopin').classList.toggle('orange',!p.custom);$('import').hidden=true
  if(vacant(i)){$('listen').hidden=true;$('reset').hidden=!!own.get(i)?.empty;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは空のパッドです。'}
- $('loopin').onclick=()=>{start();$('loopfile').click()}
- $('loopfile').onchange=e=>{if(e.target.files.length)loopsIn(e.target.files,i)}
+ $('loopin').onclick=()=>choose($('loopfile'),true,f=>loopsIn(f,i))
  if($('blank'))$('blank').onclick=()=>{quietPad(i);bank[i]=nothing();storePad(i);shelve(i).catch(()=>{});refreshPad(i);modal.close();$('status').textContent=tag(i)+' を空にしました'}
  if(p.added)for(const b of $('bars').querySelectorAll('button'))b.onclick=async()=>{msg.textContent='揃え直しています…';await wait(30);try{const n=+b.dataset.n;let ok;if(!n){const q=await shot(p.raw,p.name);ok=keepShot(i,q)}else ok=await keepLoop(i,{name:p.name,raw:p.raw,...await fitFile(p.raw,i,n)});if(modal.open){$('edit').onclick();if(!ok)$('msg').textContent=noRoom}hit(i)}catch{msg.textContent='揃え直せませんでした。'}}
  }
@@ -1100,7 +1142,7 @@ $('edit').onclick=()=>{
  $('listen').onclick=()=>{start();sound(i,ac.currentTime)}
  $('reset').onclick=()=>{if((p.custom||p.added)&&!$('reset').armed){$('reset').armed=true;$('reset').classList.add('orange');$('reset').textContent='もう一度押すと外れます';return}
  if(i>=25)quietPad(i);bank[i]=factory(i);storePad(i);if(i>=25)shelve(i).catch(()=>{});refreshPad(i);modal.close();if(i<25&&i!==14)hit(i);else{history=history.filter(e=>e.i!==i);indicators()}}
- $('import').onclick=()=>{start();$('file').click()}
+ $('import').onclick=()=>choose($('file'),false,([f])=>loadSound(f,loopName(f.name)))
  async function loadSound(blob,name){
  try{
  msg.textContent='読み込み中…'
@@ -1111,7 +1153,6 @@ $('edit').onclick=()=>{
  const kept=keepShot(i,q);hit(i);if(modal.open){$('edit').onclick();if(!kept)$('msg').textContent=noRoom}
  }catch{msg.textContent='このファイルを読めません。短い WAV や MP3 を試してください。'}
  }
- $('file').onchange=e=>{let f=e.target.files[0];if(f)loadSound(f,f.name.replace(/\.[^.]+$/,''))}
  $('mic').onclick=async()=>{
  if(microphone){if(microphone.state==='recording')microphone.stop();return}
  if(take){take.on=false;take=null;$('edit').onclick();return}
