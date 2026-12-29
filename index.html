@@ -464,28 +464,44 @@ function select(i){
  $('rev').classList.toggle('on',p.reverse)
  dirty=true;display()
 }
-// 5秒の長押しで、そのパッドの音を替える画面を開く。ほかのパッドに触れるか、指がずれたら取りやめ
-let held=null,quiet=0
-function letGo(){
- if(!held)return
- clearInterval(held.timer);held.el.classList.remove('hold');held=null;select(chosen)
+// 5秒の長押しで、そのパッドの音を替える画面を開く。指ごとに数えるので、手のひらやほかの指が触れても続く
+const holds=new Map()
+let presses=0,quiet=0
+function letGo(id){
+ const h=holds.get(id);if(!h)return
+ clearInterval(h.timer);h.el.classList.remove('hold');holds.delete(id)
+ if(h.shown)select(chosen)
 }
 function holdPad(e,el,i,before){
- const busy=held;letGo();if(busy||$('panel').open)return
- const from=performance.now()
- held={el,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setInterval(()=>{
+ if($('panel').open)return
+ letGo(e.pointerId)
+ const from=performance.now(),mine=++presses,h={el,box:el.getBoundingClientRect()}
+ holds.set(e.pointerId,h)
+ h.timer=setInterval(()=>{
  const t=performance.now()-from
  if(t<600)return
- if(t<5000){el.classList.add('hold');$('clock').textContent='音を替える '+Math.ceil(5-t/1000);return}
- letGo();stop();history=before;quiet=Infinity;select(i);indicators();$('edit').click()
- },50)}
+ if(t<5000){
+ h.shown=true;el.classList.add('hold');$('name').textContent='そのまま '+Math.ceil(5-t/1000)
+ // 前の音が鳴り続けると、ただ叩いた時と見分けがつかないので止める
+ if(t>2000&&!h.cut&&!bank[i].record){h.cut=true;cut(i)}
+ return
+ }
+ const alone=presses===mine
+ for(const id of [...holds.keys()])letGo(id)
+ stop();if(alone)history=before
+ quiet=Infinity;select(i);indicators();$('edit').click()
+ },50)
 }
 for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>{
  if(quiet===Infinity)quiet=performance.now()+350
- if(held&&held.id===e.pointerId)letGo()
+ letGo(e.pointerId)
 },true)
-window.addEventListener('pointermove',e=>{if(held&&held.id===e.pointerId&&Math.hypot(e.clientX-held.x,e.clientY-held.y)>40)letGo()},true)
-window.addEventListener('blur',letGo)
+// 指がパッドの外へはっきり出た時だけ取りやめる
+window.addEventListener('pointermove',e=>{
+ const r=holds.get(e.pointerId)?.box
+ if(r&&(e.clientX<r.left-30||e.clientX>r.right+30||e.clientY<r.top-30||e.clientY>r.bottom+30))letGo(e.pointerId)
+},true)
+window.addEventListener('blur',()=>{for(const id of [...holds.keys()])letGo(id)})
 // 長押しの指を離した時の click が、開いた画面のボタンに当たらないようにする
 document.addEventListener('click',e=>{if(e.isTrusted&&performance.now()<quiet){e.preventDefault();e.stopPropagation()}},true)
 let lastCat=10
