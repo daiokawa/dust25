@@ -2,8 +2,8 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d7d6ca"><title>DUST 25 • Pocket sampler</title>
 <meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="canonical" href="https://dust25.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dust25.vercel.app/"><meta property="og:title" content="DUST 25 • Pocket sampler"><meta property="og:description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。">
-<meta property="og:image" content="https://dust25.vercel.app/og.png?v=22"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=22">
+<meta property="og:image" content="https://dust25.vercel.app/og.png?v=23"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=23">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body{margin:0;background:#1b1c1d;color:#232424;font:700 14px Arial,sans-serif;overscroll-behavior:none}button,input{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}button{border:0;padding:0;background:none}button:active{transform:translateY(2px)}svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
 main{margin:auto;position:relative;width:min(100%,78dvh);min-width:min(100%,470px);height:100dvh;min-height:560px;background:linear-gradient(123deg,#e8e7dd,#d4d3c7 75%,#c3c2b6);display:flex;flex-direction:column;padding:max(1.7dvh,env(safe-area-inset-top)) 3.6% max(1.3dvh,env(safe-area-inset-bottom));padding-inline:min(3.6vw,2.7dvh);gap:1.28dvh;box-shadow:inset 0 2px white,inset 0 -5px 4px #0003,0 0 50px #0008;container-type:inline-size}
@@ -464,7 +464,29 @@ function cut(i){
  let loop=false;for(let v of voices)if(v.i===i){release(v,ac.currentTime);if(bank[i].record)loop=true}
  if(loop)fresh()
 }
-function trigger(i){
+// 3・4段目は、同時に押さえた分だけ重なる。押さえている指（キー）→ パッドと時刻
+const fingers=new Map()
+function together(i,id){
+ const row=rowOf(i),mates=id==null||row<2||row>3?[]:[...fingers].filter(([k,f])=>k!==id&&f.i!==i&&rowOf(f.i)===row&&bank[f.i].record);if(!mates.length)return false
+ const t=performance.now(),add=[...new Set([...mates.map(m=>m[1].i),i])].filter(j=>!history.some(n=>n.i===j))
+ for(const [k,f] of mates){f.next??=t;f.joined=true;letGo(k)}
+ fingers.set(id,{i,t,joined:true});add.forEach(j=>history.push({i:j,k:0}))
+ if(!playing)run();else add.forEach(j=>sound(j,ac.currentTime,true))
+ duration=0;select(i);indicators();return true
+}
+function lift(id){
+ const f=fingers.get(id);if(!f)return;fingers.delete(id)
+ // 次のパッドへ移る時に指が少し重なっただけなら、前のを止めて入れ替える
+ if(f.next&&f.next-f.t>150&&performance.now()-f.next<200&&playing&&history.some(n=>n.i===f.i)){cut(f.i);history=history.filter(n=>n.i!==f.i);indicators()}
+}
+for(const type of ['pointerup','pointercancel'])window.addEventListener(type,e=>lift(e.pointerId),true)
+window.addEventListener('keyup',e=>lift(e.code));window.addEventListener('blur',()=>fingers.clear())
+function trigger(i,id){
+ if(together(i,id))return
+ if(id!=null)fingers.set(id,{i,t:performance.now()})
+ // 重なっている中の1つを押したら、それだけを残す
+ const row=rowOf(i),others=history.filter(n=>n.i!==i&&bank[n.i].record&&rowOf(n.i)===row)
+ if(playing&&others.length&&history.some(n=>n.i===i)){others.forEach(n=>cut(n.i));history=history.filter(n=>!others.includes(n));duration=0;select(i);indicators();return}
  const peers=[...bank.keys()].filter(j=>bank[j].record&&rowOf(j)===rowOf(i)),had=history.some(n=>n.i===i),was=dress()
  peers.forEach(cut);history=history.filter(n=>!peers.includes(n.i))
  if(!had||!playing){
@@ -638,7 +660,7 @@ function letGo(id){
 }
 function holdPad(e,el,i,before){
  if($('panel').open)return
- letGo(e.pointerId)
+ letGo(e.pointerId);if(fingers.get(e.pointerId)?.joined)return
  const from=performance.now(),mine=++presses,h={el,box:el.getBoundingClientRect()}
  holds.set(e.pointerId,h)
  h.timer=setInterval(()=>{
@@ -676,7 +698,7 @@ function heard(e){
 function hit(i,e){
  if(isFx(i)){fxDown(i);if(!e)fxUp(i);return}
  start();if(vacant(i)){duration=0;select(i);$('edit').click();return}
- if(bank[i].record){trigger(i);return}let now=ac.currentTime
+ if(bank[i].record){trigger(i,e?.pointerId??e?.code);return}let now=ac.currentTime
  const opening=rec&&!playing,at=heard(e)
  if(opening)run(true)
  sound(i,now);flash(i)
@@ -1014,7 +1036,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1段に1つずつ重ねられます。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、SWEEP は盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と WAV には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日を押すと、グライコが出ます。左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度夕日を押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE は最後に押したパッドだけ、DRIVE・FILTER・ECHO は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1つ押すと入れ替わり、同じ段の2つ、3つを同時に押すと、まとめて鳴ります。重なっている中の1つを押すと、それだけが残ります。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、SWEEP は盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と WAV には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日を押すと、グライコが出ます。左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度夕日を押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE は最後に押したパッドだけ、DRIVE・FILTER・ECHO は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
