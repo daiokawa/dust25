@@ -36,6 +36,8 @@
 
 FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET は、このサンプラーのために [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) で作り、選び、88 BPM に仕上げたオリジナルです。既存の曲や、ほかの方のループは使っていません。
 
+16 TOM・19 PERC B・22 SNARE・25 OPEN も、同じ方法で作った単音です。`id="hits"` の行を消すと、以前の音に戻ります。
+
 ## 録音の出典
 
 - [Pearl Master Studio Pack 1](https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio) by enoe（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。切り出し、EQ、音量調整、重ね録り）
