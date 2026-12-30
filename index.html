@@ -2,14 +2,14 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d7d6ca"><title>DUST 25 • Pocket sampler</title>
 <meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="canonical" href="https://dust25.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dust25.vercel.app/"><meta property="og:title" content="DUST 25 • Pocket sampler"><meta property="og:description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。">
-<meta property="og:image" content="https://dust25.vercel.app/og.png?v=23"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=23">
+<meta property="og:image" content="https://dust25.vercel.app/og.png?v=24"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=24">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body{margin:0;background:#1b1c1d;color:#232424;font:700 14px Arial,sans-serif;overscroll-behavior:none}button,input{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}button{border:0;padding:0;background:none}button:active{transform:translateY(2px)}svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
 main{margin:auto;position:relative;width:min(100%,78dvh);min-width:min(100%,470px);height:100dvh;min-height:560px;background:linear-gradient(123deg,#e8e7dd,#d4d3c7 75%,#c3c2b6);display:flex;flex-direction:column;padding:max(1.7dvh,env(safe-area-inset-top)) 3.6% max(1.3dvh,env(safe-area-inset-bottom));padding-inline:min(3.6vw,2.7dvh);gap:1.28dvh;box-shadow:inset 0 2px white,inset 0 -5px 4px #0003,0 0 50px #0008;container-type:inline-size}
-header,.row,footer,.bar,.tools{display:flex;align-items:center;justify-content:space-between;gap:1.35cqw}
+header,.row,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:1.35cqw}
 header{height:5.2dvh}h1{display:flex;align-items:center;margin:0;font-size:6.45cqw;letter-spacing:-.44cqw;line-height:1;font-weight:1000;transform:skew(-9deg);font-family:Arial Black,Arial,sans-serif}h1 b{color:#ef501d;margin-left:.8cqw}h1 i{width:6cqw;height:4.9cqw;background:repeating-linear-gradient(90deg,#f75520 0 24%,transparent 24% 37%);transform:skew(-20deg);margin-right:1.4cqw}
-.mono,.bar,footer,.num,.tag,.tools,.steps{font-family:ui-monospace,Menlo,monospace;font-weight:bold;letter-spacing:.07em}
+.mono,.bar,footer,.num,.tag,.steps{font-family:ui-monospace,Menlo,monospace;font-weight:bold;letter-spacing:.07em}
 .tag{font-size:1.38cqw;line-height:1.18;margin-right:auto;padding-left:1.4cqw;border-left:1px solid #2226}
 #vol{width:18cqw;accent-color:#242627;margin:0}#help{border:1.8px solid;border-radius:50%;width:4.7cqw;aspect-ratio:1;font-size:2.9cqw}
 .display{position:relative;height:19.2dvh;min-height:114px;border-radius:2.2cqw;padding:1.4cqw 2.4cqw;background:linear-gradient(155deg,#242a2c,#111515);border:.7cqw solid #373938;box-shadow:0 2px 1px #fffc,inset 0 3px 8px #000c;display:flex;flex-direction:column;color:#ff793f;overflow:hidden}
@@ -17,15 +17,19 @@ header{height:5.2dvh}h1{display:flex;align-items:center;margin:0;font-size:6.45c
 #clock{color:#d0cec1}.bar button{border:1px solid #8c877a;border-radius:1cqw;color:#fff1d6;padding:.6em .8em;font-size:1.8cqw}
 canvas{display:block;min-height:0;width:100%;flex:1;touch-action:none;cursor:pointer}
 .steps{display:flex;gap:.6cqw;height:.62dvh;min-height:4px;margin:.45dvh 0}.steps i{flex:1;border-radius:1px;background:#505150}.steps i:nth-child(4n+1){background:#898176}.steps i:nth-child(17){margin-left:1cqw}.steps i.set{background:#fb6b2c}.steps i.live{background:white;box-shadow:0 0 9px #ffc585}
-.tools{height:4.45dvh;min-height:30px;font-size:2.02cqw}.tools button,.row button,.key{height:100%;border-radius:1.15cqw;background:linear-gradient(#faf9ef,#dcdacf);box-shadow:0 2px 0 #898880,0 3px 3px #0004,inset 0 1px #fff;display:flex;align-items:center;justify-content:center;gap:1cqw}
-.tools button{flex:1}.tools button:before{content:"";height:1cqw;width:1cqw;border-radius:50%;background:#75756f;box-shadow:inset 0 1px 2px #0006}.tools button.on:before{background:#ff5218;box-shadow:0 0 6px #fa6526}.tools button.on{background:#fff3d9}
-.tools span{font-size:1.7cqw}.row{height:5.4dvh;min-height:36px;margin:.15dvh 0 .4dvh;font-size:2.19cqw}.row button{flex:1;color:white;background:linear-gradient(#474a4b,#303234);box-shadow:0 3px #191919,0 4px 4px #0003,inset 0 1px #ffffff44}.row #rec{background:#fc602c;color:#271c15;box-shadow:0 3px #a63915,0 4px 4px #0003}.row #rec.on{background:#c22e18;color:white}.row #play.on{color:#84ffd1}.row #undo{flex:.68}.row #tempo{flex:1.05;background:#232526;font:700 2.55cqw monospace;color:#faf6e5}.row small{font-size:1.6cqw;color:#bab9ae}
+.row button,.key{height:100%;border-radius:1.15cqw;background:linear-gradient(#faf9ef,#dcdacf);box-shadow:0 2px 0 #898880,0 3px 3px #0004,inset 0 1px #fff;display:flex;align-items:center;justify-content:center;gap:1cqw}
+.row{height:6.6dvh;min-height:42px;margin:.15dvh 0 .4dvh;font-size:2.19cqw}.row button{flex:1;color:white;background:linear-gradient(#474a4b,#303234);box-shadow:0 3px #191919,0 4px 4px #0003,inset 0 1px #ffffff44}.row #rec{background:#fc602c;color:#271c15;box-shadow:0 3px #a63915,0 4px 4px #0003}.row #rec.on{background:#c22e18;color:white}.row{position:relative;z-index:0}.row #play{flex:2.1;position:relative}
+/* 鳴っている間、STOP の後ろから電球色の間接照明がゆっくり呼吸する（2小節で1回） */
+.row #play:before,.row #play:after{content:'';position:absolute;border-radius:inherit;opacity:0;transition:opacity .6s;pointer-events:none}.row #play:before{inset:-.5cqw -.7cqw;z-index:-1;border-radius:1.7cqw;background:#ffab52;filter:blur(1.1cqw)}.row #play:after{inset:0;background:radial-gradient(ellipse 72% 95% at 50% 118%,#ffb765cc,#ff9a3c40 55%,#0000 78%)}
+.row #play.on{color:#fff1d6}.row #play.on:before,.row #play.on:after{animation:breathe var(--breath,5.4s) ease-in-out infinite}@keyframes breathe{0%,100%{opacity:.28}50%{opacity:.95}}@media(prefers-reduced-motion:reduce){.row #play.on:before,.row #play.on:after{animation:none;opacity:.7}}
+/* 録音したものがある時だけ、↶ と SAVE が STOP の右から出てくる */
+.row .late{flex:0 0 0;min-width:0;padding:0;margin-left:-1.35cqw;opacity:0;visibility:hidden;overflow:hidden;white-space:nowrap;transition:flex .28s,margin .28s,opacity .28s}.row.hits #undo{flex:.68;margin-left:0;opacity:1;visibility:visible}.row.take #save{flex:1;margin-left:0;opacity:1;visibility:visible;background:linear-gradient(#faf9ef,#dcdacf);color:#25282a;box-shadow:0 3px #898880,0 4px 4px #0003,inset 0 1px #fff}.row small{font-size:1.6cqw;color:#bab9ae}
 #pads{flex:1;display:grid;grid-template:repeat(5,minmax(0,1fr))/repeat(5,1fr);gap:1.25cqw;padding:1.35cqw;background:#161819;border-radius:2.4cqw;box-shadow:0 2px #fff9,inset 0 3px 6px #0009;touch-action:none}
 .pad{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.48dvh;min-width:0;min-height:0;border-radius:1.4cqw;padding-top:1.15dvh;background:linear-gradient(155deg,#414448,#2d3033 90%);box-shadow:inset 0 1px 1px #ffffff48,inset 0 -4px 1px #0005,0 2px 3px #000b;color:#f4f3ed;touch-action:none}
 .pad:nth-child(n+16){background:linear-gradient(155deg,#383b3e,#25272a)}.pad svg{width:6.6cqw;height:min(4.6dvh,6.6cqw);stroke-width:1.55;color:var(--c)}.pad .num{position:absolute;left:1.25cqw;top:.67dvh;font-size:1.86cqw;color:#c2c3c1}.pad em{position:absolute;right:1.25cqw;top:1dvh;width:2.7cqw;height:.39dvh;min-height:3px;background:var(--c);border-radius:6px}.pad strong{font-size:2.05cqw;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.015em}.pad.sel{outline:.33cqw solid var(--c);outline-offset:-.38cqw}.pad.hit{background:var(--c);box-shadow:0 0 16px var(--c);color:#161719;transform:translateY(2px)}.pad.hit *{color:inherit}.pad.hit em{background:#222}
 footer{font-size:1.6cqw;color:#50504b;height:2.1dvh}footer i{width:14cqw;height:1.4cqw;background:repeating-linear-gradient(115deg,#555 0 2px,transparent 2px 4px)}#status{margin-right:auto}
 dialog{padding:24px;color:#262829;background:#e5e4da;border:0;border-radius:18px;width:min(92vw,430px);font:600 15px/1.65 Arial,sans-serif}dialog::backdrop{background:#111b;backdrop-filter:blur(4px)}dialog h2{font-size:21px;margin:0 0 15px}dialog button{background:#303236;color:white;padding:12px 15px;border-radius:8px;margin:5px 3px}dialog .orange{background:#f86227;color:black}dialog input{width:100%;accent-color:#eb5c26}dialog p{margin:.7em 0}#close{float:right;margin:0 0 8px 8px;padding:4px 13px}dialog small{display:block;color:#595b57}button:focus-visible{outline:3px solid #29c1ff}
-@media(max-aspect-ratio: 55/100){main{gap:1.55dvh} .pick{font-size:2.15cqw}.gain output{font-size:2.4cqw} .pad strong{font-size:2.32cqw}.pad svg{height:7cqw;width:7cqw}.tools,.row{font-size:2.42cqw}.pad .num{font-size:2.25cqw}footer{font-size:2cqw}}
+@media(max-aspect-ratio: 55/100){main{gap:1.55dvh} .pick{font-size:2.15cqw}.gain output{font-size:2.4cqw} .pad strong{font-size:2.32cqw}.pad svg{height:7cqw;width:7cqw}.row{font-size:2.42cqw}.pad .num{font-size:2.25cqw}footer{font-size:2cqw}}
 
 #vol{width:14cqw}
 #pads{grid-template-columns:repeat(5,minmax(0,1fr)) 9.4cqw}
@@ -88,8 +92,7 @@ main{gap:1.04dvh}
 <div class="display"><div class="bar"><span id="no">21</span><strong id="name">KICK</strong><span id="clock"></span><button id="edit">＋ SAMPLE</button></div><canvas id="wave"></canvas><div class="steps" id="steps"></div></div>
 <div id="deck"></div>
 <div class="mixline mono"><label>MASTER <input id="vol" type="range" value="68"><output id="loud">68%</output></label><label>BPM <input id="b" type="range" min="55" max="165" value="88"><output id="speed">88</output></label></div>
-<div class="tools"><span>FX</span><button id="dust">DRIVE</button><button id="low">LOW CUT</button><button id="delay">ECHO</button><button id="rev">REVERSE</button></div>
-<div class="row"><button id="rec">● REC</button><button id="play">▶︎ PLAY</button><button id="undo" aria-label="取り消し"><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M3 10h11a6 6 0 010 12h-2"/></svg></button><button id="clear">CLEAR</button><button id="tempo">↓ WAV</button></div>
+<div class="row" id="keys"><button id="rec">● REC</button><button id="play">▶︎ PLAY</button><button id="undo" class="late" aria-label="取り消し"><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M3 10h11a6 6 0 010 12h-2"/></svg></button><button id="save" class="late">SAVE</button><button id="clear">CLEAR</button></div>
 <div id="pads"></div>
 <footer><span id="status">READY</span><i></i><span>2 BARS / 1⁄16</span></footer>
 </main>
@@ -392,7 +395,7 @@ function press(idx){
 }
 // 5段目：押している間だけ全体にかかる FX
 const isFx=i=>i>=20&&i<25
-const single=i=>grooves.has(i)?{name:names[i],record:true,bars:1,data:tune(grooves.get(i)),rate:1,level:1,reverse:false}:isFx(i)?{name:names[i],data:new Float32Array(64),rate:1,level:1,reverse:false}:{name:names[i],data:tone(i),rate:1,level:1,reverse:false}
+const single=i=>grooves.has(i)?{name:names[i],record:true,bars:1,data:tune(grooves.get(i)),rate:1,level:1}:isFx(i)?{name:names[i],data:new Float32Array(64),rate:1,level:1}:{name:names[i],data:tone(i),rate:1,level:1}
 const bank=names.map((_,i)=>single(i)),pads=[],lights=[],voices=new Set()
 // 1〜25番はパッド、25〜34 は選局ボタンの曲（A・B それぞれ 1〜5 の並び）
 const decks=[[25,26,27,29,28],[30,31,32,33,34]],side=i=>i<30?0:1,seat=i=>decks[side(i)].indexOf(i)
@@ -415,7 +418,7 @@ function tune(o){
  return data
 }
 function loopPad(i){
- const o=own.get(i),base={rate:1,level:1,reverse:false}
+ const o=own.get(i),base={rate:1,level:1}
  if(!o)return{name:titles[i-25],record:true,data:press(i-25),...base}
  if(o.empty)return nothing()
  if(o.mp3)return{name:o.name,record:true,bars:o.bars,key:o.key,data:tune(o),...base}
@@ -424,7 +427,7 @@ function loopPad(i){
 }
 // 開き終わる前に押されていたら、鳴らし直す
 function filled(i,data){const p=bank?.[i];if(p?.data!==data)return;delete p.buf;if(ac)for(const v of [...voices])if(v.i===i){sound(i,ac.currentTime+.01,v.loop);break}if(chosen===i)select(i)}
-const nothing=()=>({name:'＋ SAMPLE',empty:true,data:new Float32Array(3200),rate:1,level:1,reverse:false})
+const nothing=()=>({name:'＋ SAMPLE',empty:true,data:new Float32Array(3200),rate:1,level:1})
 const vacant=i=>!bank[i].custom&&!!bank[i].empty
 const barsOf=p=>p.record&&p.bars||2
 const factory=i=>i>=25?loopPad(i):single(i)
@@ -444,7 +447,6 @@ function suit(i){const s=chord(i)&&bank[i].data===swapped.get(i)&&suits.get(bank
 function wear(i){
  const p=bank[i],s=suit(i);if(!s)return p
  let q=s.pads.get(i);if(!q){const n=s.n/10,a=order.indexOf(i)*n;z=a+n-s.gap;q={data:s.data.subarray(a,z)};q.data.right=s.data.right.subarray(a,z);s.pads.set(i,q)}
- if(q.reverse!==p.reverse||q.dust!==fx.dust){q.buf=null;q.reverse=p.reverse;q.dust=fx.dust}
  return q
 }
 // 選局ボタン。鳴っている曲は押し込まれて電球が点く。止めている間は押し込まれたまま、ほのかに光る
@@ -516,8 +518,7 @@ function makeMixer(ctx,output){
  return levels.map(level=>{const node=ctx.createGain();node.gain.value=level/100;node.connect(output);return node})
 }
 let rows
-let ac,input,master,filter,echo,feedback,wet,chosen=20,drawStart=0,duration=0,bpm=88,rec=false,playing=false,origin=0,next=0,timer,history=[],anim=0,dirty=true
-const fx={dust:false,low:false,delay:false}
+let ac,input,master,chosen=20,drawStart=0,duration=0,bpm=88,rec=false,playing=false,origin=0,next=0,timer,history=[],anim=0,dirty=true
 // iPad・iPhone：消音モードでも鳴るようにする。録音中だけ、マイクも使う設定に替える
 function audioMode(type){try{if(navigator.audioSession)navigator.audioSession.type=type}catch{}}
 // iPad・iPhone は指を離した時に初めて音を許可するので、その時にも起こす（押した時の start だけでは鳴らない）
@@ -535,13 +536,11 @@ function start(){
  if(!ac){
  audioMode('playback')
  ac=new AudioContext({latencyHint:'interactive'})
- input=ac.createGain();rows=makeMixer(ac,input);filter=ac.createBiquadFilter();filter.type='lowpass';filter.frequency.value=19000
- master=ac.createGain();echo=ac.createDelay(2);feedback=ac.createGain();wet=ac.createGain()
- wet.gain.value=0;feedback.gain.value=0;master.gain.value=($('vol').value/100)**1.45;const comp=ac.createDynamicsCompressor()
+ input=ac.createGain();rows=makeMixer(ac,input);
+ master=ac.createGain();master.gain.value=($('vol').value/100)**1.45;const comp=ac.createDynamicsCompressor()
  comp.threshold.value=-7;comp.ratio.value=7;comp.attack.value=.005;comp.release.value=.08;comp.knee.value=8
- input.connect(filter);bands=equalizer(ac,filter);const tone=bands[6];tone.connect(comp).connect(master).connect(ac.destination);loadFx(comp)
+ bands=equalizer(ac,input);const tone=bands[6];tone.connect(comp).connect(master).connect(ac.destination);loadFx(comp)
  meter=ac.createAnalyser();meter.fftSize=2048;meter.smoothingTimeConstant=.72;tone.connect(meter)
- tone.connect(echo).connect(wet).connect(comp);echo.connect(feedback).connect(echo)
  update()
  }
  if(ac.state!=='running')ac.resume()
@@ -606,18 +605,13 @@ function update(){
  if(!ac)return
  const set=(p,v)=>p.setTargetAtTime(v,ac.currentTime,.013)
  set(master.gain,.85*($('vol').value/100)**1.45)
- set(filter.frequency,fx.low?940:fx.dust?12500:20000)
- set(filter.Q,fx.low?4:-3)
- set(echo.delayTime,45/bpm);set(feedback.gain,fx.delay?.42:0);set(wet.gain,fx.delay?.37:0)
 }
 function buffer(p){
  if(!p.buf){
  let b=ac.createBuffer(p.data.right?2:1,p.data.length,sr)
  for(let c=0;c<b.numberOfChannels;c++){
  let d=b.getChannelData(c),take=c?p.data.right:p.data
- if(fx.dust){for(let j=0;j<d.length;j++)d[j]=sat(1.65*take[j])*.81}
- else d.set(take)
- if(p.reverse)d.reverse()
+ d.set(take)
  }
  p.buf=b
  }
@@ -647,7 +641,7 @@ function select(i){
  chosen=i;let p=bank[i];pads.forEach((el,j)=>el.classList.remove('sel'))
  $('no').textContent=tag(i);$('name').textContent=p.name
  $('edit').textContent=p.custom?'録り直す・外す':p.added?'替える・外す':'＋ SAMPLE';$('edit').classList.toggle('mine',!!(p.custom||p.added));$('clock').textContent=p.record?barsOf(p)+(barsOf(p)>1?' BARS':' BAR'):vacant(i)?'--':chord(i)&&!p.custom?suit(i)?.name||'VELVET':(p.data.length/sr/p.rate).toFixed(2)+' s'
- $('rev').classList.toggle('on',p.reverse);$('edit').style.visibility=i===CAT?'hidden':''
+ $('edit').style.visibility=i===CAT?'hidden':''
  dirty=true;display()
 }
 // 5秒の長押しで、そのパッドの音を替える画面を開く。指ごとに数えるので、手のひらやほかの指が触れても続く
@@ -943,6 +937,7 @@ function indicators(){
  paint()
  $('rec').classList.toggle('on',rec);$('play').classList.toggle('on',playing)
  $('play').textContent=playing?'■ STOP':'▶︎ PLAY'
+ const hits=history.some(e=>!bank[e.i].record);$('keys').classList.toggle('hits',hits);$('keys').classList.toggle('take',hits&&!rec)
  $('status').textContent=rec?(playing?'REC • 重ね録り中':'REC • パッドで開始'):playing?'PLAYING':history.length?'LOOP READY':'READY'
  lights.forEach((el,k)=>el.classList.toggle('set',history.some(e=>e.k===k)))
 }
@@ -970,11 +965,8 @@ function stop(){
 }
 $('play').onclick=()=>{if(playing)stop();else if(history.length)run();else if(rec)stop();else $('status').textContent='REC → パッドで録音'}
 $('rec').onclick=()=>{start();rec=!rec;indicators()}
-$('undo').onclick=()=>{let last=history.pop();if(last&&bank[last.i].record)cut(last.i);if(!history.length&&!rec)stop();indicators()}
+$('undo').onclick=()=>{const k=history.findLastIndex(e=>!bank[e.i].record);if(k>=0)history.splice(k,1);if(!history.length&&!rec)stop();indicators()}
 $('vol').oninput=()=>{$('loud').textContent=$('vol').value+'%';update()}
-$('low').textContent='FILTER'
-for(let id in fx)$(id).onclick=()=>{fx[id]=!fx[id];$(id).classList.toggle('on',fx[id]);if(id==='dust'){bank.forEach(p=>p.buf=null);if(playing)history.filter(n=>bank[n.i].record).forEach(n=>sound(n.i,ac.currentTime,true))}update()}
-$('rev').onclick=()=>{let p=bank[chosen];p.reverse=!p.reverse;p.buf=null;if(p.record){start();if(playing&&history.some(n=>n.i===chosen)){cut(chosen);sound(chosen,ac.currentTime,true);select(chosen)}else hit(chosen)}else{hit(chosen);storePad(chosen)}}
 // 景色の中の場所（横240の目盛り）。夕日＝グライコの出し入れ、グライコの上＝なぞって上げ下げ（2度たたくと0）、ほか＝猫
 const sceneAt=e=>{const b=scene.getBoundingClientRect(),q=eqBox();return{x:(e.clientX-b.left)/b.width*240,y:(e.clientY-b.top)/b.height*q.H,...q}}
 let eqDrag=null,eqTap={k:-1,t:0}
@@ -998,7 +990,7 @@ scene.onpointerup=scene.onpointercancel=e=>{if(eqDrag?.id===e.pointerId)eqDrag=n
 window.addEventListener('resize',()=>{dirty=true;display()})
 window.onkeydown=e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||$('panel').open)return;const at=e.shiftKey?['Digit1','Digit2','Digit3','Digit4','Digit5','KeyQ','KeyW','KeyE','KeyR','KeyT'].indexOf(e.code):-1;let i=at>=0?decks[at<5?0:1][at%5]:order[padKeys.indexOf(e.key.toLowerCase())]??-1;if(i>=0)hit(i,e);if(e.code==='Space'){e.preventDefault();$('play').click()}}
 titles.forEach((_,k)=>bank.push(factory(25+k)))
-bank[CAT]={name:'MEOW C',data:synth(12),rate:1,level:1,reverse:false}
+bank[CAT]={name:'MEOW C',data:synth(12),rate:1,level:1}
 select(25)
 </script>
 <script>
@@ -1036,31 +1028,32 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1つ押すと入れ替わり、同じ段の2つ、3つを同時に押すと、まとめて鳴ります。重なっている中の1つを押すと、それだけが残ります。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、SWEEP は盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と WAV には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日を押すと、グライコが出ます。左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度夕日を押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。CLEAR で即消去します。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>REVERSE は最後に押したパッドだけ、DRIVE・FILTER・ECHO は全体にかかります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1つ押すと入れ替わり、同じ段の2つ、3つを同時に押すと、まとめて鳴ります。重なっている中の1つを押すと、それだけが残ります。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、SWEEP は盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と保存した音には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日を押すと、グライコが出ます。左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度夕日を押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。録り終わると SAVE が出て、流している曲ごと音のファイルに保存できます。CLEAR で全部消えます。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
  bpm=+e.target.value
  if(playing){origin=ac.currentTime-pos*step()
  for(let v of voices)if(bank[v.i].record)v.src.playbackRate.value=speed(bank[v.i])}
- $('speed').textContent=bpm;update()
+ $('speed').textContent=bpm;$('play').style.setProperty('--breath',480/bpm+'s');update()
  }
- $('tempo').onclick=()=>{
- const long=longest();openPanel('LOOP / '+long+'小節','<button id="save">↓ WAV 保存</button><small id="note">録音した'+long+'小節を保存できます。</small>')
- $('save').onclick=async()=>{
- if(!history.length){$('note').textContent='先に REC で録音してください。';return}
- $('save').disabled=true;$('note').textContent='書き出し中…'
- try{await bounce();if($('note'))$('note').textContent='WAV を書き出しました。'}catch(e){if($('note'))$('note').textContent='書き出せませんでした。'}finally{if($('save'))$('save').disabled=false}
- }
+// 録ったループを音のファイルにする。iPad・スマホは共有の窓（LINE・AirDrop・ファイルに保存など）、パソコンはダウンロード
+$('save').onclick=async()=>{
+ const say=t=>$('status').textContent=t;$('save').disabled=true;say('SAVE • 音のファイルを作っています')
+ try{
+  const file=new File([await bounce()],'DUST25-'+bpm+'.wav',{type:'audio/wav'});let sent=false
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))try{await navigator.share({files:[file]});sent=true}catch(e){if(e.name==='AbortError'){say('SAVE • 取りやめました');return}}
+  if(!sent){const a=document.createElement('a');a.download=file.name;a.href=URL.createObjectURL(file);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+  say('SAVE • '+file.name+' を保存しました')
+ }catch{say('SAVE • 保存できませんでした')}finally{$('save').disabled=false}
 }
 // 4小節のループが鳴っている時は、書き出しも4小節にする
 function longest(){return Math.max(2,...history.map(e=>barsOf(bank[e.i])))}
 async function bounce(){
  const rate=44100,long=longest(),turns=long/2,n=Math.round(32*turns*step()*rate),o=new OfflineAudioContext(2,n*3,rate)
- let f=o.createBiquadFilter(),dl=o.createDelay(2),fb=o.createGain(),w=o.createGain(),cp=o.createDynamicsCompressor()
- f.frequency.value=filter.frequency.value;f.Q.value=filter.Q.value;dl.delayTime.value=45/bpm;w.gain.value=fx.delay?.37:0;fb.gain.value=fx.delay?.42:0
+ const f=o.createGain(),cp=o.createDynamicsCompressor()
  cp.threshold.value=-7;cp.ratio.value=7;cp.attack.value=.005;cp.release.value=.08;cp.knee.value=8
- const tone=equalizer(o,f)[6];tone.connect(cp).connect(o.destination);tone.connect(dl).connect(w).connect(cp);dl.connect(fb).connect(dl)
+ const tone=equalizer(o,f)[6];tone.connect(cp).connect(o.destination)
  const exportRows=makeMixer(o,f)
  let prev={}
  for(let j=0;j<3*turns;j++)for(let {k,i} of [...history].sort((a,b)=>a.k-b.k)){
@@ -1075,11 +1068,11 @@ async function bounce(){
  label(0,'RIFF');u(4,36+n*4);label(8,'WAVEfmt ');u(16,16);s(20,1);s(22,2);u(24,rate);u(28,4*rate);s(32,4);s(34,16);label(36,'data');u(40,4*n)
  let peak=.75;for(let x of data)peak=Math.max(peak,Math.abs(x))
  data.forEach((x,i)=>s(44+i*2,x*31000/peak))
- let a=document.createElement('a');a.download='DUST25-'+bpm+'.wav';a.href=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ return new Blob([bytes],{type:'audio/wav'})
 }
 function padKey(i){return i===14?'dust25-user15':i>=10&&i<=13?'dust25cat-'+[12,13,14,10][i-10]:'dust25p'+i}
 function storePad(i){
- try{let p=bank[i],obj={name:p.name,rate:p.rate,level:p.level,reverse:p.reverse}
+ try{let p=bank[i],obj={name:p.name,rate:p.rate,level:p.level}
  if(p.empty)obj.empty=true
  if(p.custom){
  let bytes=new Uint8Array(Int16Array.from(p.full,x=>x*32767).buffer),s=''
@@ -1179,7 +1172,7 @@ async function shot(raw,name){
  const b=await new OfflineAudioContext(1,1,sr).decodeAudioData(raw.slice(0));let data=b.getChannelData(0).slice(0,6*sr),peak=0
  for(const v of data)peak=Math.max(peak,Math.abs(v))
  if(peak<.00001)return null
- const j=data.findIndex(v=>Math.abs(v)>peak*.018),p={full:data.map(v=>v*.82/peak),name:name.slice(0,10),level:1,rate:1,reverse:false,custom:true}
+ const j=data.findIndex(v=>Math.abs(v)>peak*.018),p={full:data.map(v=>v*.82/peak),name:name.slice(0,10),level:1,rate:1,custom:true}
  cutOut(p,j-150,data.length);return p
 }
 function keepShot(i,p){if(bank[i].record||i>=25)quietPad(i);bank[i]=p;if(i>=25)shelve(i).catch(()=>{});refreshPad(i);return storePad(i)}
@@ -1193,7 +1186,7 @@ async function outdated(i,v,data){
  let a=0,b=0,c=0;for(let j=0;j<data.length;j+=5){a+=data[j]*o.data[j];b+=data[j]**2;c+=o.data[j]**2}return a/Math.sqrt(b*c)>.8
 }
 // ファイルから読み込んだ曲が内蔵の曲と同じものなら、和音の高さと音色も内蔵の時と同じに合わせる
-function setLoop(i,v){const twin=twinOf(v);bank[i]={name:v.name,key:twin?.key,like:twin?.i,record:true,added:true,bars:v.bars,raw:v.raw,rate:1,level:1,reverse:false,data:v.data};refreshPad(i)}
+function setLoop(i,v){const twin=twinOf(v);bank[i]={name:v.name,key:twin?.key,like:twin?.i,record:true,added:true,bars:v.bars,raw:v.raw,rate:1,level:1,data:v.data};refreshPad(i)}
 async function keepLoop(i,v){
  quietPad(i);setLoop(i,v);try{localStorage.removeItem(padKey(i))}catch{}
  const pack=x=>Int16Array.from(x,n=>n*32767)
