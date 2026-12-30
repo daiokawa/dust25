@@ -40,7 +40,7 @@ FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET �
 
 VELVET の7つ・16 TOM・19 PERC B・22 SNARE・25 OPEN も、同じ方法で作った単音です。差し替えた単音は `id="hits"` の行に入っています。
 
-01〜10 と VELVET F・G の高さは、鳴っているA段の曲に合わせて自動で変わります（`inKey`）。A段の曲を差し替える時は、`id="mine"` の `key` に、ハ短調から何半音ずらすと合うかを書きます。
+01〜07 の VELVET と 11〜15 のベース・STAB の高さは、鳴っているA段の曲に合わせて自動で変わります（`inKey`）。A段の曲を差し替える時は、`id="mine"` の `key` に、ハ短調から何半音ずらすと合うかを書きます。
 
 ## 録音の出典
 
