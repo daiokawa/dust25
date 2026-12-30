@@ -512,7 +512,7 @@ else{this.lp[0]=this.lp[1]=this.bp[0]=this.bp[1]=0}
 f=F[4];if(f.on)this.tail=8*sampleRate
 if(this.tail>0){this.tail--;const a=f.a*f.d,D=this.dl;let m=0,l=0,r=0;for(const d of D){d.y=d.b[d.i];m+=d.y}m*=.25
 for(let k=0;k<8;k++){const d=D[k];d.z+=.42*((d.y-m)-d.z);d.b[d.i]=d.z*.93+(k&1?v[1]:v[0])*a*.5;if(++d.i>=d.b.length)d.i=0;if(k&1)r+=d.y;else l+=d.y}
-v[0]=v[0]*(1-.6*a)+l*.62;v[1]=v[1]*(1-.6*a)+r*.62}
+v[0]=v[0]*(1-.6*a)+l*.3;v[1]=v[1]*(1-.6*a)+r*.3}
 o[0][j]=v[0];if(o[1])o[1][j]=v[1]}return true}}
 registerProcessor('dust-fx',DustFx)`
 let fxNode=null
