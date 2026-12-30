@@ -2,8 +2,8 @@
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#d7d6ca"><title>DUST 25 • Pocket sampler</title>
 <meta name="description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。"><link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA5UlEQVR42mMQU7KiKWIYehb8f7kDuwVoEsMriP4/7ceK8IQMsRbgMhqXNaRZQIzpBO1gwOXB/9eKSEI4LZA3CMBEpJoOQSgmvNwBYTBQy3RMOwbIgv/7wylEw8+CLnsbZES5BWgGYlgw34NCRMACqiPa++BkqC0yotwCNAPRLQDZUe9ANsI0DYsF1EW0t+BDkxdWRFLICEupwBGaOdgtQNZAHQvQpEmyAKL+/+E4rCbgtABZA35XozkI3QKES8EmYvoAq8fR3ISpHm4gA1Y5/BagGQFnI3Ox+ACXEyhEDJQbMcAWAACSb5sGWfYg3AAAAABJRU5ErkJggg=="><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><link rel="canonical" href="https://dust25.vercel.app/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://dust25.vercel.app/"><meta property="og:title" content="DUST 25 • Pocket sampler"><meta property="og:description" content="ブラウザで弾ける5×5のポケットサンプラー。夕焼けの街で、猫が寝ています。">
-<meta property="og:image" content="https://dust25.vercel.app/og.png?v=6"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=6">
+<meta property="og:image" content="https://dust25.vercel.app/og.png?v=7"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="DUST 25 の操作盤。夕焼けの街と猫の画面、25個のパッド">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://dust25.vercel.app/og.png?v=7">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}body{margin:0;background:#1b1c1d;color:#232424;font:700 14px Arial,sans-serif;overscroll-behavior:none}button,input{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}button{border:0;padding:0;background:none}button:active{transform:translateY(2px)}svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle}
 main{margin:auto;position:relative;width:min(100%,78dvh);min-width:min(100%,470px);height:100dvh;min-height:560px;background:linear-gradient(123deg,#e8e7dd,#d4d3c7 75%,#c3c2b6);display:flex;flex-direction:column;padding:max(1.7dvh,env(safe-area-inset-top)) 3.6% max(1.3dvh,env(safe-area-inset-bottom));padding-inline:min(3.6vw,2.7dvh);gap:1.28dvh;box-shadow:inset 0 2px white,inset 0 -5px 4px #0003,0 0 50px #0008;container-type:inline-size}
@@ -50,16 +50,20 @@ canvas{image-rendering:pixelated;margin:.62dvh 0;border-radius:.6cqw}
 main{gap:1.04dvh}
 .display{height:21.5dvh;flex:none}
 #deck{flex:none;display:grid;gap:.75cqw;padding:.95cqw;background:#121617;border:.45cqw solid #373938;border-radius:2.2cqw;box-shadow:0 2px 1px #fffc,inset 0 3px 8px #000c}
-.band{--c:#ff8d52;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 13.4cqw;gap:.5cqw;height:4.3dvh;min-height:40px}.band+.band{--c:#74e6d4}
-.pick{position:relative;overflow:hidden;min-width:0;padding:0 .5cqw;background:#23292b;color:color-mix(in srgb,var(--c) 42%,#d2d4cc);font:800 2cqw/1 Arial,sans-serif;letter-spacing:.02em;touch-action:none;-webkit-touch-callout:none;box-shadow:inset 0 1px #ffffff1c}
-.pick:first-child{border-radius:1.3cqw .3cqw .3cqw 1.3cqw}.pick:nth-child(5){border-radius:.3cqw 1.3cqw 1.3cqw .3cqw}.pick:active{transform:none;filter:brightness(1.35)}
-.pick b{position:relative;z-index:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pick.cue{color:var(--c);box-shadow:inset 0 0 0 .3cqw var(--c)}
-.pick.live{background:color-mix(in srgb,var(--c) 74%,#15191a);color:#15110d;box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
-.pick.live:before{content:'';position:absolute;inset:0;background:var(--c);transform:scaleX(var(--at,0));transform-origin:left}
-.pick:after{content:'';position:absolute;inset:0;z-index:1;background:#fff1d6;opacity:.5;transform:scaleX(0);transform-origin:left}.pick.hold:after{transform:scaleX(1);transition:transform 4.4s linear}
-.gain{position:relative;margin-left:.6cqw;border-radius:1.3cqw;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,#23292b) var(--level),#23292b var(--level));box-shadow:inset 0 1px 3px #000a}
-.gain output{position:absolute;inset:0;display:grid;place-items:center;font:700 1.95cqw/1 ui-monospace,Menlo,monospace;color:#fff1d6;pointer-events:none}.gain input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:none;cursor:ew-resize}.gain:focus-within{outline:2px solid #29c1ff}
+.band{--c:#ff9a4d;--cap:#c19a74;--cap2:#997050;--side:#44291a;--halo:#ff8a2a;--bulb:radial-gradient(ellipse 62% 105% at 50% 58%,#fff0c0 0,#ffdc8c 24%,#ffb64c 52%,#ee8420 80%,#c65c12 100%);display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 13.4cqw;gap:.8cqw;height:4.3dvh;min-height:40px}
+.band+.band{--c:#8fd68a;--cap:#92b096;--cap2:#698a70;--side:#21382a;--halo:#5fc163;--bulb:radial-gradient(ellipse 62% 105% at 50% 58%,#f6ffcc 0,#d8f39c 24%,#9bda6e 52%,#50b05a 80%,#2c7d46 100%)}
+.pick{position:relative;overflow:hidden;min-width:0;padding:0 .4cqw;margin-bottom:.45cqw;border-radius:.6cqw;background:linear-gradient(var(--cap),var(--cap2));color:#160c06;font:900 2cqw/1 Arial,sans-serif;letter-spacing:.02em;touch-action:none;-webkit-touch-callout:none;box-shadow:0 .45cqw 0 var(--side),0 .7cqw .6cqw #000,inset 0 1px 0 #ffffff5c,inset 0 -2px 2px #0005;transition:box-shadow .16s,transform .05s}
+.pick b{position:relative;z-index:1;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:.3em 0;text-shadow:0 1px 0 #ffffff80,0 -.5px 0 #000}
+.pick:before{content:'';position:absolute;inset:0;background:var(--bulb);opacity:0;transition:opacity .34s ease-out}
+.pick:active,.pick.live,.pick.cue{transform:translateY(.32cqw);box-shadow:0 .13cqw 0 var(--side),0 .2cqw .3cqw #000,inset 0 2px 4px #000a,inset 0 -1px 0 #ffffff26}
+.pick:active{transform:translateY(.42cqw)}
+.pick.live{box-shadow:0 .13cqw 0 var(--side),0 0 1.9cqw -.1cqw var(--halo),inset 0 2px 4px #0007,inset 0 -1px 0 #ffffff40}
+.pick.live:before{opacity:1;transition:opacity .13s ease-in}.pick.cue:before{opacity:.36}
+.pick:after{content:'';position:absolute;inset:0;background:#fffbe6;opacity:0}.pick.hold:after{opacity:.75;transition:opacity 4.4s linear}
+.gain{position:relative;margin-left:.4cqw;margin-bottom:.1cqw;border-radius:.6cqw;background:#1f2426;box-shadow:inset 0 1px 3px #000a}
+.gain output{position:absolute;inset:8% 0 auto;text-align:center;font:700 1.85cqw/1.1 ui-monospace,Menlo,monospace;color:var(--c);pointer-events:none}.gain input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:none;cursor:ew-resize}.gain:focus-within{outline:1px solid var(--c)}
+.gain i{position:absolute;left:14%;right:14%;bottom:10%;height:44%;pointer-events:none;background:linear-gradient(90deg,var(--c) var(--level),#090a0b var(--level)) center/100% 22% no-repeat}
+.gain i:after{content:'';position:absolute;left:var(--level);top:0;height:100%;width:2.1cqw;transform:translateX(-50%);border-radius:.4cqw;background:linear-gradient(90deg,#64686a,#434648 38%,var(--c) 39% 58%,#323537 59%,#222426);box-shadow:0 2px 3px #000b,inset 0 1px #ffffff59}
 .mixline{display:flex;gap:3cqw;font-size:1.88cqw;height:3.9dvh}
 .mixline label{display:flex;align-items:center;gap:1.2cqw;flex:1;min-width:0}
 .mixline output{background:#222627;color:#ff9257;padding:.55cqw .3cqw;border-radius:.7cqw;text-align:center;width:7.8cqw;font-size:2.1cqw}
@@ -74,7 +78,7 @@ main{gap:1.04dvh}
 <div id="deck"></div>
 <div class="mixline mono"><label>MASTER <input id="vol" type="range" value="68"><output id="loud">68%</output></label><label>BPM <input id="b" type="range" min="55" max="165" value="88"><output id="speed">88</output></label></div>
 <div class="tools"><span>FX</span><button id="dust">DRIVE</button><button id="low">LOW CUT</button><button id="delay">ECHO</button><button id="rev">REVERSE</button></div>
-<div class="row"><button id="rec">● REC</button><button id="play">▶ PLAY</button><button id="undo" aria-label="取り消し"><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M3 10h11a6 6 0 010 12h-2"/></svg></button><button id="clear">CLEAR</button><button id="tempo">↓ WAV</button></div>
+<div class="row"><button id="rec">● REC</button><button id="play">▶︎ PLAY</button><button id="undo" aria-label="取り消し"><svg viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M3 10h11a6 6 0 010 12h-2"/></svg></button><button id="clear">CLEAR</button><button id="tempo">↓ WAV</button></div>
 <div id="pads"></div>
 <footer><span id="status">READY</span><i></i><span>2 BARS / 1⁄16</span></footer>
 </main>
@@ -409,7 +413,7 @@ function inKey(i){
  const song=bank[history.find(e=>e.i>=25&&e.i<30&&bank[e.i].key!=null)?.i]
  return song?2**(song.key/12)*speed(song):1
 }
-// 選局ボタン。鳴っている曲は光り、いま曲のどこかまで色が進む。止めている間は枠だけ残る
+// 選局ボタン。鳴っている曲は押し込まれて電球が点く。止めている間は押し込まれたまま、ほのかに光る
 const picks=new Map()
 function paint(){
  picks.forEach((el,i)=>{
@@ -760,7 +764,7 @@ decks.forEach((list,g)=>{
  el.onpointerdown=e=>{if(e.button===0){e.preventDefault();const before=[...history];hit(i,e);holdPad(e,el,i,before)}};el.onclick=e=>{if(e.detail===0)hit(i)};el.oncontextmenu=e=>e.preventDefault()
  picks.set(i,el);band.append(el)
  })
- const gain=document.createElement('div');gain.className='gain';gain.innerHTML='<output></output><input type="range" min="0" max="125" aria-label="'+(g?'ドラム':'曲')+'の音量">'
+ const gain=document.createElement('div');gain.className='gain';gain.innerHTML='<output></output><i></i><input type="range" min="0" max="125" aria-label="'+(g?'ドラム':'曲')+'の音量">'
  const vol=gain.querySelector('input'),out=gain.querySelector('output')
  const apply=v=>{levels[5+g]=v;vol.value=v;out.textContent=v?v+'%':'MUTE';gain.style.setProperty('--level',v*.8+'%');if(rows)rows[5+g].gain.setTargetAtTime(v/100,ac.currentTime,.009)},keep=()=>{try{localStorage.setItem('dust25-row-levels',JSON.stringify(levels))}catch{}}
  vol.oninput=()=>apply(+vol.value);vol.onchange=keep;vol.ondblclick=()=>{apply(100);keep()}
@@ -771,7 +775,7 @@ function step(){return 15/bpm}
 function indicators(){
  paint()
  $('rec').classList.toggle('on',rec);$('play').classList.toggle('on',playing)
- $('play').textContent=playing?'■ STOP':'▶ PLAY'
+ $('play').textContent=playing?'■ STOP':'▶︎ PLAY'
  $('status').textContent=rec?(playing?'REC • 重ね録り中':'REC • パッドで開始'):playing?'PLAYING':history.length?'LOOP READY':'READY'
  lights.forEach((el,k)=>el.classList.toggle('set',history.some(e=>e.k===k)))
 }
@@ -785,7 +789,6 @@ function tick(){
  }
  let k=Math.floor((now-origin)/step())%32
  lights.forEach((e,j)=>e.classList.toggle('live',j===k))
- for(const e of history)if(e.i>=25&&bank[e.i].record){const n=16*barsOf(bank[e.i]);picks.get(e.i).style.setProperty('--at',(((now-origin)/step())%n/n).toFixed(3))}
 }
 function run(first=false){
  start();playing=true;origin=ac.currentTime;next=first?1:0
@@ -1067,7 +1070,7 @@ if(new URLSearchParams(location.search).has('in'))(async()=>{try{
 paint();select(25);$('status').textContent='READY'
 $('edit').onclick=()=>{
  let i=chosen,p=bank[i]
- openPanel((i<25?'PAD ':'')+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">素材を読み込む</button><button id="mic">● マイク録音</button>'+(i>=25?'<input hidden id="loopfile" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.m4a,.aif,.aiff,.flac"><button id="loopin">素材を読み込む</button>'+(vacant(i)?'':'<button id="blank">空にする</button>')+(p.added?'<p id="bars">小節数　'+[1,2,4,8].map(n=>'<button data-n="'+n+'"'+(n===p.bars?' class="orange"':'')+'>'+n+'</button>').join(' ')+' <button data-n="0">1回だけ</button></p>':'')+'<small>素材はいくつか選べて、右隣へ順に入ります。長い音はくり返し、1秒ほどの短い音は1回だけ鳴ります。マイク録音は6秒までです。</small>':'')+'<small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
+ openPanel((i<25?'PAD ':'')+tag(i),'<div id="count"></div>'+(p.custom?'<canvas id="trim"></canvas><small>両端の丸を動かすと、前後を切れます　<span id="span"></span></small>':'')+' <button id="listen">▶︎ 試聴</button><button id="reset">元に戻す</button><p>ピッチ　<span id="pitch"></span><input id="rate" type="range" min="-12" max="12"></p><p>音量<input type="range" min="0" max="140" id="level"></p><input hidden id="file" type="file" accept="audio/*,video/*"><button id="import" class="orange">素材を読み込む</button><button id="mic">● マイク録音</button>'+(i>=25?'<input hidden id="loopfile" type="file" multiple accept="audio/*,video/*,.wav,.mp3,.m4a,.aif,.aiff,.flac"><button id="loopin">素材を読み込む</button>'+(vacant(i)?'':'<button id="blank">空にする</button>')+(p.added?'<p id="bars">小節数　'+[1,2,4,8].map(n=>'<button data-n="'+n+'"'+(n===p.bars?' class="orange"':'')+'>'+n+'</button>').join(' ')+' <button data-n="0">1回だけ</button></p>':'')+'<small>素材はいくつか選べて、右隣へ順に入ります。長い音はくり返し、1秒ほどの短い音は1回だけ鳴ります。マイク録音は6秒までです。</small>':'')+'<small id="msg">音声の冒頭から最大6秒をこのパッドに入れます。</small>')
  const msg=$('msg')
  if(p.record){for(const id of p.added?['listen']:['listen','reset'])$(id).hidden=true;for(const id of ['rate','level'])$(id).parentNode.hidden=true;msg.textContent='いまは「'+p.name+'」のループが入っています。替えても、いつでも元に戻せます。'}
  if(p.added){$('reset').textContent='外す';msg.textContent='自分で入れた「'+p.name+'」です。外すと'+(own.get(i)?.empty?'空のパッド':'「'+factory(i).name+'」')+'に戻ります。速すぎる・遅すぎる時は小節数を、くり返したくない時は「1回だけ」を選んでください。'}
