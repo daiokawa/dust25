@@ -36,7 +36,9 @@
 
 FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET は、このサンプラーのために [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) で作り、選び、88 BPM に仕上げたオリジナルです。既存の曲や、ほかの方のループは使っていません。
 
-16 TOM・19 PERC B・22 SNARE・25 OPEN も、同じ方法で作った単音です。`id="hits"` の行を消すと、以前の音に戻ります。
+01 DUSTY・02 VELVET・05 BELL・16 TOM・19 PERC B・22 SNARE・25 OPEN も、同じ方法で作った単音です。`id="hits"` の行を消すと、以前の音に戻ります。
+
+01〜10 の高さは、鳴っているA段の曲に合わせて自動で変わります（`inKey`）。A段の曲を差し替える時は、`id="mine"` の `key` に、ハ短調から何半音ずらすと合うかを書きます。
 
 ## 録音の出典
 
