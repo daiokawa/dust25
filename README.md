@@ -2,9 +2,9 @@
 
 ブラウザで動く、5×5パッドのポケットサンプラー。夕焼けの街で猫が寝ています。
 
-▶ 弾いてみる: https://dust25.vercel.app
+▶ 弾いてみる: https://ahillchan.com/dust25
 
-<a href="https://dust25.vercel.app"><img src="images/panel.png" width="520" alt="DUST 25 の操作盤。夕焼けの街で猫が眠り、下に25個のパッドが並ぶ"></a>
+<a href="https://ahillchan.com/dust25"><img src="images/panel.png" width="520" alt="DUST 25 の操作盤。夕焼けの街で猫が眠り、下に25個のパッドが並ぶ"></a>
 
 - 猫の下の横長のボタンがループです。上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。替えても拍はずれません
 - 25個のパッドは、和音10個、リズムのループ8個、猫の声2つ、FX 5つです。流している曲やドラムに重ねます。● REC を押して叩くと、2小節を重ね録りできます。録り終わると SAVE が出て、音のファイルに保存できます
