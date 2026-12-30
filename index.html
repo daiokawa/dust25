@@ -461,18 +461,22 @@ function paint(){
  })
 }
 function cut(i){
- for(let v of voices)if(v.i===i)release(v,ac.currentTime)
+ let loop=false;for(let v of voices)if(v.i===i){release(v,ac.currentTime);if(bank[i].record)loop=true}
+ if(loop)fresh()
 }
 function trigger(i){
- const peers=[...bank.keys()].filter(j=>bank[j].record&&rowOf(j)===rowOf(i)),had=history.some(n=>n.i===i)
+ const peers=[...bank.keys()].filter(j=>bank[j].record&&rowOf(j)===rowOf(i)),had=history.some(n=>n.i===i),was=dress()
  peers.forEach(cut);history=history.filter(n=>!peers.includes(n.i))
  if(!had||!playing){
  history.push({i,k:0})
  if(!playing)run()
  else sound(i,ac.currentTime,true)
  }else if(!history.length&&!rec)stop()
+ // 曲が替わって和音の高さや音色も替わる時は、前の和音の余韻を残さない
+ if(dress()!==was){let on=false;for(const v of voices)if(chord(v.i)&&!bank[v.i].custom){release(v,ac.currentTime);on=true}if(on)fresh(.2)}
  duration=0;select(i);indicators()
 }
+const dress=()=>{const n=songOn(),b=bank[n];return(b?.key||0)+(suits.get(b?.like??n)?.name||'')}
 const rowOf=i=>i===CAT?3:i>=25?5+side(i):Math.floor(order.indexOf(i)/5)
 // 1〜5段目のパッド、A の曲、B のドラム
 const levels=[100,100,100,100,100,100,100]
@@ -513,7 +517,7 @@ function start(){
 // 5段目の FX。全体の音を1つの部品（AudioWorklet）に通し、押している間だけ加工する
 const fxCode=`class DustFx extends AudioWorkletProcessor{
 constructor(){super();const N=1<<19;this.N=N-1;this.r=[new Float32Array(N),new Float32Array(N)];this.f=[0,1,2,3,4].map(()=>({on:0,a:0,d:1,at:0,t:0,s:4096,off:0}));this.seg=[new Float32Array(65536),new Float32Array(65536)];this.n=0;this.lp=[0,0];this.bp=[0,0]
-this.port.onmessage=({data:m})=>{const f=this.f[m.k];if(m.on){f.on=1;f.d=m.d;f.t=currentFrame;f.off=0;f.at=Math.round(m.at*sampleRate);f.bar=Math.round(m.bar*sampleRate);f.s=m.step*sampleRate;if(m.k===0){this.n=0;for(let q=f.at;q<currentFrame&&q-f.at<65536;q++)for(let c=0;c<2;c++)this.seg[c][q-f.at]=this.r[c][q&this.N]}if(m.k===1)f.p=currentFrame-2}else f.off=Math.max(currentFrame,Math.round(m.at*sampleRate))}}
+this.fr=0;this.port.onmessage=({data:m})=>{if(m.fresh){this.fr=Math.round(m.fresh*sampleRate);return}const f=this.f[m.k];if(m.on){f.on=1;f.d=m.d;f.t=currentFrame;f.off=0;f.at=Math.round(m.at*sampleRate);f.bar=Math.round(m.bar*sampleRate);f.s=m.step*sampleRate;if(m.k===0){while(f.at<this.fr)f.at+=2*Math.round(f.s);this.n=0;for(let q=f.at;q<currentFrame&&q-f.at<65536;q++)for(let c=0;c<2;c++)this.seg[c][q-f.at]=this.r[c][q&this.N]}if(m.k===1)f.p=currentFrame-2}else f.off=Math.max(currentFrame,Math.round(m.at*sampleRate))}}
 process([x],[o]){const L=x[0],R=x[1]||L,F=this.f,M=this.N;if(!L)return true
 for(let j=0;j<o[0].length;j++){const t=currentFrame+j,v=[L[j],R[j]]
 for(let k=0;k<5;k++){const f=F[k];if(f.on&&f.off&&t>=f.off)f.on=f.off=0;f.a+=((f.on?1:0)-f.a)*(k>2?.006:.004)}
@@ -527,7 +531,9 @@ f=F[2]
 if(f.on||f.a>.001){const p=Math.min(1,(t-f.t)/(16*f.s)),w=2*Math.sin(Math.PI*Math.min(.16,50*Math.pow(90,p)/sampleRate)),a=f.a*f.d,z=(Math.random()-.5)*.16*p*p;for(let c=0;c<2;c++){const y=v[c]+z,h=y-this.lp[c]-.55*this.bp[c];this.bp[c]+=w*h;this.lp[c]+=w*this.bp[c];v[c]=v[c]*(1-a)+h*a}}
 else{this.lp[0]=this.lp[1]=this.bp[0]=this.bp[1]=0}
 f=F[4]
-if(f.on||f.a>.001){const S=2*f.s,W=16*f.s,h=((t-f.bar)%W+W)%W,k=Math.floor(h/S),e=h-k*S,z=k===3||k===7?S/2:S,q=e%z,g=Math.min(1,q/60,(z-q)/160),a=f.a*f.d,p=t-h-W+[0,0,2,3,0,2,6,6][k]*S+q,i=Math.floor(p),u=p-i;for(let c=0;c<2;c++){const b=this.r[c];v[c]=v[c]*(1-a)+(b[i&M]*(1-u)+b[(i+1)&M]*u)*g*a}}
+if(f.on||f.a>.001){const S=2*f.s,W=16*f.s,h=((t-f.bar)%W+W)%W,k=Math.floor(h/S),e=h-k*S,z=k===3||k===7?S/2:S,q=e%z,g=Math.min(1,q/60,(z-q)/160),a=f.a*f.d,b0=t-h
+if(f.sl!==Math.round(b0)*8+k||f.fr!==this.fr){f.sl=Math.round(b0)*8+k;f.fr=this.fr;const j=[0,0,2,3,0,2,6,6][k];let s=b0-W+j*S;if(s<this.fr){s=j<k?b0+j*S:-1;for(const d of [2,4,6,8,1,3,5,7])if(s<this.fr)s=b0+(k-d)*S}f.from=s<this.fr?-1:s}
+const p=f.from+q,i=Math.floor(p),u=p-i,live=f.from<0?Math.min(1,e/60,(S-e)/160):0;for(let c=0;c<2;c++){const b=this.r[c];v[c]=v[c]*(1-a)+(f.from<0?v[c]*live:(b[i&M]*(1-u)+b[(i+1)&M]*u)*g)*a}}
 f=F[3]
 if(f.on||f.a>.001){const S=f.s,h=((t-f.bar)%(16*S)+16*S)%(16*S),k=Math.floor(h/S),q=h-k*S,l=.62*S,g='1101101011011010'[k]==='1'?Math.min(1,q/60,Math.max(0,(l-q)/200)):0,a=f.a*f.d,p=k%4<2?.45:1;for(let c=0;c<2;c++)v[c]=v[c]*(1-a)+v[c]*g*(c?1.45-p:p)*1.25*a}
 o[0][j]=v[0];if(o[1])o[1][j]=v[1]}return true}}
@@ -546,6 +552,8 @@ async function loadFx(comp){
 // 押すとすぐかかり、離すと戻る。軽く叩いた時は1拍ぶん。STUTTER は8分の区切りから刻む
 // CUT UP（直前の1小節を8分ごとに並べ替える）と GATE（16分で左右に途切れる）は小節の頭から数え、離した後は次の拍の頭で戻る
 const fxOn=new Map(),onBeat=i=>i>=23
+// ループを替えた・止めた時に知らせる。CUT UP と STUTTER は、これより前の音を使わない
+function fresh(wait=.06){if(fxNode)fxNode.port.postMessage({fresh:ac.currentTime+wait})}
 function fxSend(i,on,when){
  if(!fxNode)return
  const now=ac.currentTime,e=2*step(),b=16*step(),o=playing?origin:now
@@ -907,6 +915,7 @@ function run(first=false){
 function stop(){
  playing=false;rec=false;clearInterval(timer)
  for(let v of voices)release(v,ac.currentTime)
+ fresh()
  lights.forEach(e=>e.classList.remove('live'));indicators()
 }
 $('play').onclick=()=>{if(playing)stop();else if(history.length)run();else if(rec)stop();else $('status').textContent='REC → パッドで録音'}
