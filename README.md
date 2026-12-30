@@ -44,7 +44,7 @@
 
 FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET は、このサンプラーのために [Stable Audio 3](https://github.com/Stability-AI/stable-audio-3) で作り、選び、88 BPM に仕上げたオリジナルです。既存の曲や、ほかの方のループは使っていません。
 
-和音10個（`id="hits"`）と、3・4段目のリズム8個（`id="grooves"`）も、同じ方法で作ったオリジナルです。
+和音10個（`id="hits"`）、その和音をギターとウードで鳴らす音（`id="suits"`）、3・4段目のリズム8個（`id="grooves"`）も、同じ方法で作ったオリジナルです。
 
 和音の高さは、鳴っているA段の曲に合わせて、10個そろって自動で変わります（`inKey`）。パッドの名前は、曲を流していない時の高さです。A段の曲を差し替える時は、`id="mine"` の `key` に、ハ短調から何半音ずらすと合うかを書きます。
 
