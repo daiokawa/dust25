@@ -830,15 +830,31 @@ function kitten(c,t){
 const napX=240*.05+18
 const eqBox=()=>{const H=Math.max(38,Math.round(240*scene.clientHeight/Math.max(1,scene.clientWidth))),g=H-6;return{H,x0:53,y0:5,y1:g-11,sunY:Math.floor(g*.54),rad:Math.round(H*.25)}}
 const eqLevel=new Float32Array(7);let eqBins=null
+// 7つの帯のいまの大きさ（0〜1）。グライコの目盛りと、夕日の右下のビルが使う
+function eqMeter(){
+ if(meter){eqBins||=new Uint8Array(meter.frequencyBinCount);meter.getByteFrequencyData(eqBins)}
+ for(let k=0;k<7;k++){
+  let v=0
+  if(eqBins&&playing){const hz=ac.sampleRate/meter.fftSize,a=Math.max(1,Math.floor(eqHz[k]*.65/hz)),b=Math.max(a+1,Math.ceil(eqHz[k]*1.5/hz));for(let j=a;j<b&&j<eqBins.length;j++)v=Math.max(v,eqBins[j]);v=Math.max(0,Math.min(1,(v-70+k*9)/175))}
+  eqLevel[k]=Math.max(v,eqLevel[k]-.05)
+ }
+}
+// 手前のビルのうち、夕日の右下から右端までの7棟（左が低音）。低音は目盛りを振り切りやすいので、デシベルで測り、帯ごとの最近の幅の中でのいまの高さを0〜1で持つ
+const cityFrom=23,city=Array.from({length:7},()=>({lo:-60,hi:-30,y:0}));let cityOn=0,cityBins=null
+function cityMove(){
+ cityOn=Math.max(0,Math.min(1,cityOn+(playing?.12:-.08)))
+ if(meter&&playing){cityBins||=new Float32Array(meter.frequencyBinCount);meter.getFloatFrequencyData(cityBins)}
+ city.forEach((c,k)=>{let u=0
+  if(cityBins&&playing){const hz=ac.sampleRate/meter.fftSize,a=Math.max(1,Math.floor(eqHz[k]*.65/hz)),b=Math.max(a+1,Math.ceil(eqHz[k]*1.5/hz));let v=-100;for(let j=a;j<b&&j<cityBins.length;j++)v=Math.max(v,cityBins[j])
+   if(v>-95){c.hi=Math.max(v,c.hi-.2);c.lo=Math.max(c.hi-28,Math.min(v,c.lo+.12));u=Math.pow(Math.max(0,Math.min(1,(v-c.lo)/Math.max(8,c.hi-c.lo))),1.4-k*.12)}}
+  c.y=u>c.y?c.y+(u-c.y)*.8:Math.max(u,c.y-.13)})
+}
 function paintEq(box,ground){
  const {x0,y0,y1}=eqBox(),h=y1-y0,rows=Math.floor((h+1)/3),mid=(y0+y1)/2
  box(x0-3,y0-3,111,ground-y0+1,'#fa9499');box(x0-2,y0-2,109,ground-y0-1,'#15142e')
- if(meter){eqBins||=new Uint8Array(meter.frequencyBinCount);meter.getByteFrequencyData(eqBins)}
  ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.font='700 5px ui-monospace,Menlo,monospace'
  for(let k=0;k<7;k++){
-  const x=x0+k*15+1;let v=0
-  if(eqBins&&playing){const hz=ac.sampleRate/meter.fftSize,a=Math.max(1,Math.floor(eqHz[k]*.65/hz)),b=Math.max(a+1,Math.ceil(eqHz[k]*1.5/hz));for(let j=a;j<b&&j<eqBins.length;j++)v=Math.max(v,eqBins[j]);v=Math.max(0,Math.min(1,(v-70+k*9)/175))}
-  eqLevel[k]=Math.max(v,eqLevel[k]-.05)
+  const x=x0+k*15+1
   for(let j=0;j<rows;j++)box(x+1,y1-2-j*3,11,2,j<Math.round(eqLevel[k]*rows)?j>rows*.78?'#ff6b94':j>rows*.55?'#ffb45e':'#3fa79a':'#2a2850')
   box(x,mid,13,1,'#6f6596')
   const y=Math.round(mid-eq[k]/24*h);box(x-1,y-1,15,3,'#0b0a1a');box(x,y-1,13,2,eq[k]?'#ffecc9':'#b9b0cf')
@@ -876,10 +892,13 @@ function paintSky(ms){
  let x=((i*113+270-t*(1+i%2))%300+300)%300-40,y=8+(i*23)%Math.floor(H*.44)
  box(x,y,8+i%6,1,'#f9a4bf55');box(x+4,y-1,4,1,'#f9a4bf38')
  }
+ eqMeter();cityMove()
  for(let l=0;l<2;l++)for(let i=0;i<33;i++){
- let x=i*8-3+l*3,h=4+(i*11+i*i*7+l*13)%Math.floor(ground*(l?.29:.42)),c=l?'#282040':'#50396b'
+ let x=i*8-3+l*3,h=4+(i*11+i*i*7+l*13)%Math.floor(ground*(l?.29:.42)),c=l?'#282040':'#50396b',band=l?i-cityFrom:-1
+ if(band>=0&&band<7&&cityOn)h=Math.round(h+(4+city[band].y*(ground*.6-4)-h)*cityOn);else band=-1
  box(x,ground-h,8,h,c)
  if(i%5===2){box(x+2,ground-h-3,4,3,c);box(x+3,ground-h-6,1,4,c);if(S(t+i)>.05)box(x+3,ground-h-6,1,1,'#ff6b94')}
+ if(band>=0&&cityOn>.5){const top=ground*.2;for(let j=4,n=0;j<h;j+=3,n++)for(let k=1;k<7;k+=3)box(x+k,ground-j,2,1,n>top*.72?'#ff6b94':n>top*.4?'#ffb590':'#9374c3');continue}
  for(let j=1;j<h-2;j+=3)for(let k=1;k<7;k+=3)if((i+j*k+l)%4<2)box(x+k,ground-h+j,2,1,(i+j)%3===0?'#ffb590':'#9374c3')
  }
  box(0,ground-1,W,1,'#fa9499');box(0,ground,W,1,'#754265');box(0,ground+1,W,5,'#17172e')
@@ -992,13 +1011,13 @@ $('play').onclick=()=>{if(playing)stop();else if(history.length)run();else if(re
 $('rec').onclick=()=>{start();rec=!rec;indicators()}
 $('undo').onclick=()=>{const k=history.findLastIndex(e=>!bank[e.i].record);if(k>=0)history.splice(k,1);if(!history.length&&!rec)stop();indicators()}
 $('vol').oninput=()=>{$('loud').textContent=$('vol').value+'%';update()}
-// 景色の中の場所（横240の目盛り）。夕日＝グライコの出し入れ、グライコの上＝なぞって上げ下げ（2度たたくと0）、ほか＝猫
+// 景色の中の場所（横240の目盛り）。夕日と、その右下のビル＝グライコの出し入れ、グライコの上＝なぞって上げ下げ（2度たたくと0）、ほか＝猫
 const sceneAt=e=>{const b=scene.getBoundingClientRect(),q=eqBox();return{x:(e.clientX-b.left)/b.width*240,y:(e.clientY-b.top)/b.height*q.H,...q}}
 let eqDrag=null,eqTap={k:-1,t:0}
 const eqAt=p=>[Math.max(0,Math.min(6,Math.floor((p.x-p.x0)/15))),12-24*(p.y-p.y0)/(p.y1-p.y0)]
 scene.onpointerdown=e=>{
  const p=sceneAt(e)
- if(Math.hypot(p.x-181,p.y-p.sunY)<p.rad+4){eqOpen=!eqOpen;eqDrag=null;if(!eqOpen)select(chosen);return}
+ if(Math.hypot(p.x-181,p.y-p.sunY)<p.rad+4||p.x>=cityFrom*8-3&&p.y>(p.H-6)*.36){eqOpen=!eqOpen;eqDrag=null;if(!eqOpen)select(chosen);return}
  if(!eqOpen){hit(CAT);return}
  if(p.x<p.x0-3){hit(CAT);return}
  if(p.x>p.x0+108)return
@@ -1053,7 +1072,7 @@ function openPanel(title,body){
 $('close').onclick=()=>modal.close()
 modal.onclose=()=>{if(take){take.on=false;take=null}if(microphone){microphone.onstop=null;microphone.stream.getTracks().forEach(t=>t.stop());microphone=null;audioMode('playback')}}
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()}
-$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1つ押すと入れ替わり、同じ段の2つ、3つを同時に押すと、まとめて鳴ります。重なっている中の1つを押すと、それだけが残ります。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、BUILD UP はスネアがだんだん細かくなって、離すとドラムがドーンと戻る盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と保存した音には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日を押すと、グライコが出ます。左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度夕日を押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。録り終わると SAVE が出て、流している曲ごと音のファイルに保存できます。CLEAR で全部消えます。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
+$('help').onclick=()=>openPanel('DUST 25','<p>猫の下の横長のボタンは、上が曲、下がドラム。押すと鳴り、別のを押すと替わり、同じのを押すと止まります。右端を左右になぞると音量です。</p><p>曲を流したら、下の25個のパッドを叩いて重ねてください。1・2段目の10個は和音です。上の段は高い音、下の段は低い音。どちらもピアノと同じで、右へ行くほど高くなります。縦に並んだ2つは親戚なので、入れ替えて押しても流れが崩れにくいです。迷ったら Cm か Cm7 に戻ると落ち着きます。Db9 だけは、わざと外れる和音です。鳴らしてすぐ左隣の Cm に帰ると決まります。曲を流すと、10個の高さがそろって曲に合います。音色も、FLAMENCO ではギター、ARABIA ではウードに替わります（名前は、曲を流していない時の高さ。b はフラットです）。</p><p>3段目はドラム、4段目は打楽器のループです。押すと鳴り続け、同じのを押すと止まります。どこで押しても、曲の小節に合った位置から鳴ります。1つ押すと入れ替わり、同じ段の2つ、3つを同時に押すと、まとめて鳴ります。重なっている中の1つを押すと、それだけが残ります。</p><p>5段目は FX です。押している間だけ全体にかかり、離すと戻ります。CUT UP は直前の1小節の並べ替え、TAPE STOP はテープが止まる音、BUILD UP はスネアがだんだん細かくなって、離すとドラムがドーンと戻る盛り上げ、GATE は左右に途切れる音、STUTTER は連打。FX は録音と保存した音には入りません。</p><p>画面で寝ている猫を押すと、鳴きます。夕日か、その右下のビルを押すと、グライコが出ます。ビルは曲に合わせて上下します。左のビルが低音です。グライコも左が低音、右が高音です。まとめてなぞれて、2度たたくとその帯が0に戻ります。真ん中を横になぞると、全部が平らになります。もう一度押すと隠れますが、かかったままです。</p><p>● REC → 最初の一打から2小節を繰り返します。重ねて叩いて、もう一度 REC で録音終了。↶ で一打戻せます。録り終わると SAVE が出て、流している曲ごと音のファイルに保存できます。CLEAR で全部消えます。</p><p>1〜20番のパッドは、5秒長押しすると自分の音に替えられます。録り直しも、前後を切るのも、元の音に戻すのも、同じ長押しです。右上の ＋ SAMPLE からも開けます。</p><p>パソコンでは、音のファイルをパッドや曲のボタンの上へドラッグして落とすだけで入ります。Android では、Chrome でホーム画面に追加しておくと、音のファイルの「共有」から DUST 25 へ送れます。</p><p>曲とドラムも、5秒長押し→「素材を読み込む」で、手持ちの WAV や MP3 をループにできます。いくつか選ぶと右隣へ順に入り、速さは音程を変えずに 88 BPM へ揃います。1秒ほどの短い音は、1回だけ鳴ります。入れた音は、このブラウザの中だけに残ります。</p><p>右のフェーダーは段ごとに0〜125%。5段目は FX のかかる強さです。数字をタップすると100%に戻ります。</p><p>MASTER は全体音量、BPM はテンポです。↓ WAV で保存できます。ループはページを閉じると消えます。</p><small>PC のキーは、曲が Shift＋12345、ドラムが Shift＋QWERT。パッドは上から 12345 / QWERT / ASDFG / ZXCVB / 67890。スペースで再生・停止。</small><hr><small><a href="https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio">Pearl Master Studio Pack 1</a> by enoe · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>（切り出し、EQ、音量調整、重ね録り）<br>素材提供　<a href="https://github.com/cluesurf/wavebase">Wavebase</a>（Public Domain）<br>猫の録音（Freesound・CC0）　11 <a href="https://freesound.org/people/pitchtwit/sounds/182854/">pitchtwit · Mozza</a> ／ 12 <a href="https://freesound.org/people/XxTamisxx/sounds/735643/">XxTamisxx</a> ／ 13 <a href="https://freesound.org/people/Jofae/sounds/362953/">Jofae</a> ／ 14 <a href="https://freesound.org/people/skymary/sounds/412017/">skymary</a></small>')
 $('clear').onclick=()=>{history=[];stop()}
  $('b').oninput=e=>{
  let pos=playing?(ac.currentTime-origin)/step():0
