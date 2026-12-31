@@ -623,12 +623,15 @@ function release(v,t){
 }
 // VELVET は、次を鳴らすと前が止まる
 const choke=i=>bank[i].custom?i:chord(i)?0:i
+// VELVET は、鳴り出しはそのままで、0.25秒後からなだらかに小さくする（1秒あたり fade デシベル）。曲のメロディより前に出ないように
+let fade=12
+function settle(g,i,t){if(fade&&chord(i)&&!bank[i].custom&&!suit(i)){g.gain.setValueAtTime(g.gain.value,t);g.gain.setTargetAtTime(0,t+.25,8.686/fade)}}
 function sound(i,t,loop=false){
  const p=bank[i],src=ac.createBufferSource(),g=ac.createGain()
  for(let v of voices)if(choke(v.i)===choke(i))release(v,t)
  src.buffer=buffer(wear(i));src.playbackRate.value=speed(p)*inKey(i);g.gain.value=p.level*padGain(i)
  let v={src,g,i,loop};voices.add(v);src.onended=()=>voices.delete(v)
- src.connect(g).connect(rows[rowOf(i)])
+ src.connect(g).connect(rows[rowOf(i)]);settle(g,i,t)
  if(p.record){src.loop=true;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p.level,t+.005);src.start(t,((t-origin)*speed(p))%src.buffer.duration)}
  else src.start(t)
  if(loop)setTimeout(()=>{if(playing){flash(i);if(chosen===i&&!p.record){drawStart=performance.now();duration=1000*p.data.length/sr/p.rate;display()}}},Math.max(0,(t-ac.currentTime)*1000))
@@ -1060,7 +1063,7 @@ async function bounce(){
  let t=(j+k/32)*n/turns/rate,key=choke(i),p=bank[i]
  if(p.record&&j>0)continue;if(prev[key])release(prev[key],t)
  let src=o.createBufferSource(),g=o.createGain();src.buffer=buffer(wear(i));src.playbackRate.value=speed(p)*inKey(i);g.gain.value=p.level*padGain(i)
- src.connect(g).connect(exportRows[rowOf(i)]);if(p.record){src.loop=true;src.playbackRate.value=src.buffer.duration*rate*long/barsOf(p)/n}src.start(t);prev[key]={src,g,i}
+ src.connect(g).connect(exportRows[rowOf(i)]);settle(g,i,t);if(p.record){src.loop=true;src.playbackRate.value=src.buffer.duration*rate*long/barsOf(p)/n}src.start(t);prev[key]={src,g,i}
  }
  const render=await o.startRendering(),data=new Float32Array(2*n),bytes=new ArrayBuffer(44+n*4),v=new DataView(bytes)
  for(let c=0;c<2;c++){let pcm=render.getChannelData(c);for(let j=0;j<n;j++)data[2*j+c]=pcm[2*n+j]}
