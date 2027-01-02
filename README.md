@@ -52,7 +52,7 @@ FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET �
 
 - [Pearl Master Studio Pack 1](https://github.com/oramics/sampled/tree/master/DRUMS/pearl-master-studio) by enoe（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。切り出し、EQ、音量調整、重ね録り）
 - [Wavebase](https://github.com/cluesurf/wavebase)（Public Domain）
-- FLAMENCO のタンバリン・ベルツリー・木魚・すいか: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)（CC0。木魚とすいかは、木の太鼓の高さを変えたもの）
+- FLAMENCO のタンバリン・ベルツリー・木魚・すいか、SWING のハイハットとスネア: [Versilian Community Sample Library](https://github.com/sgossner/VCSL)（CC0。木魚とすいかは、木の太鼓の高さを変えたもの）
 - 猫の声（Freesound・CC0）: [pitchtwit](https://freesound.org/people/pitchtwit/sounds/182854/)、[XxTamisxx](https://freesound.org/people/XxTamisxx/sounds/735643/)、[Jofae](https://freesound.org/people/Jofae/sounds/362953/)、[skymary](https://freesound.org/people/skymary/sounds/412017/)
 
 コードは MIT License です。録音は、それぞれの出典の条件に従います。
