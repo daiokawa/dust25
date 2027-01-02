@@ -29,16 +29,16 @@
 | 関数 | 役目 |
 |---|---|
 | `fxCode`・`fxDown` | 5段目の FX（AudioWorklet） |
-| `synth` | B2〜B5 のドラムの元になる単音 |
-| `tune` | A段の4小節ループ（`id="mine"` の MP3）を開く |
-| `press` | B2〜B5の2小節ドラムを計算で作る |
+| `synth` | B2〜B4 のドラムの元になる単音 |
+| `tune` | A段・B1・B5 のループ（`id="mine"` の MP3）を開く |
+| `press` | B2〜B4の2小節ドラムを計算で作る |
 | `paint` | 曲とドラムのボタンの光り方 |
 | `trigger`・`sound`・`tick` | ループの切り替え、発音、拍の管理 |
 | `fitLoop`・`loopsIn` | 手持ちのループの速さを揃えて、ボタンに並べる |
 | `kitten`・`paintSky` | 眠っている猫と街の絵 |
 | `bounce` | WAV の書き出し |
 
-`id="mine"` の行を消すと、A段とB1は計算で作った以前の音（`lounge`・`velvet`・`press`）に戻ります。`velvetLead` の `[位置(16分), 音の高さ(MIDI), 長さ, 強さ]` を書き換えると、旋律を変えられます。
+`id="mine"` の行を消すと、A段とB1・B5は計算で作った以前の音（`lounge`・`velvet`・`press`）に戻ります。`velvetLead` の `[位置(16分), 音の高さ(MIDI), 長さ, 強さ]` を書き換えると、旋律を変えられます。
 
 ## A段の5曲とB1
 
@@ -47,6 +47,10 @@ FLAMENCO・ARABIA・KOROKORO・KIRAKIRA・HIKARI と、B1 のドラム POCKET �
 曲がない時の和音10個（`id="hits"`）、曲ごとの10個（`id="suits"`）、3・4段目のリズム8個（`id="grooves"`）も、同じ方法で作ったオリジナルです。KOROKORO の子供用ピアノは計算で作った音です。FLAMENCO のタンバリン・ベルツリー・木魚・すいかは、下の VCSL の録音です。
 
 曲ごとの10個は `id="suits"` にあり、`names` がパッドの名前、`free` が左から何個を重ねて鳴らせるか、`lift` が音量の倍率です。
+
+## コントリビューター
+
+- **Yuki Okuma**（ドラマー）: B5 のドラム SWING の音とミックス。ハイハットとスネアの音を選び、リムショットの倍音の量と、キック・スネア・ハット・スティックの音量を決めました
 
 ## 録音の出典
 
