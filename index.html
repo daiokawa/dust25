@@ -141,6 +141,11 @@ for(const id in stereoKit){
  a.right=b;stereoKit[id]=a
 }
 const catSamples=[11,12,13,10]
+// 猫の声は頭に小さな音が続き、連打すると遅れて聞こえた（2027-01-02）。頭の cut ミリ秒を切り、鳴り出しを lift デシベル上げて、over ミリ秒かけて元の大きさに戻す
+for(const [id,cut,lift,over] of [[11,22,10,130],[12,29,0,1],[13,0,7,90]]){
+ const quick=d=>{const o=d.slice(Math.round(cut*sr/1000));for(let j=0;j<o.length;j++){const t=j/sr*1000;o[j]*=Math.min(1,t)*10**(lift*Math.max(0,1-t/over)/20)}return o}
+ const d=stereoKit[id],o=quick(d);if(d.right)o.right=quick(d.right);stereoKit[id]=o
+}
 // 単音のうち差し替えた音。B2〜B5 のドラムは元の録音（synth）から作るので、ここを変えても変わらない
 const swapped=new Map(JSON.parse(document.getElementById('hits')?.textContent||'[]').map(o=>{
  const [a,b]=[o.l,o.r].map(x=>x&&Float32Array.from(new Int16Array(Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer),n=>n/32768));if(b)a.right=b;return[o.i,a]
