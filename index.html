@@ -948,6 +948,16 @@ names.forEach((n,i)=>{
  pads.push(el)
 })
 order.forEach(i=>$('pads').append(pads[i]))
+// 指で触った時、つまみは触れただけでは動かさない。5px 以上なぞったら、今の値からなぞった分だけ動く（叩いていて触れ、FX が 0 になって効かなくなった 2026-12-31・2027-01-02）。マウスは今までどおり
+function slide(el,up,apply,keep){
+ let id=null,from=0,v0=0,moved=false,last=0
+ const at=t=>up?-t.clientY:t.clientX,mine=e=>[...e.changedTouches].find(t=>t.identifier===id)
+ el.addEventListener('touchstart',e=>{e.preventDefault();if(id!==null&&[...e.touches].some(t=>t.identifier===id))return;const t=e.changedTouches[0];id=t.identifier;from=at(t);v0=+el.value;moved=false},{passive:false})
+ el.addEventListener('touchmove',e=>{const t=mine(e);if(!t)return;const d=at(t)-from;if(!moved){if(Math.abs(d)<5)return;moved=true;from+=Math.sign(d)*5}
+  const r=el.getBoundingClientRect();apply(Math.round(Math.max(0,Math.min(125,v0+(at(t)-from)/(up?r.height:r.width)*125))))},{passive:false})
+ const end=e=>{if(!mine(e))return;id=null;if(moved)keep();else if(e.type==='touchend'){const n=performance.now();if(n-last<350)el.dispatchEvent(new Event('dblclick'));last=n}}
+ el.addEventListener('touchend',end);el.addEventListener('touchcancel',end)
+}
 levels.slice(0,5).forEach((level,r)=>{
  const strip=document.createElement('div')
  strip.className='strip';const at=r+1;strip.style.gridArea=at+' / 6'
@@ -961,7 +971,7 @@ levels.slice(0,5).forEach((level,r)=>{
   if(rows)rows[r].gain.setTargetAtTime(v/100,ac.currentTime,.009)
  }
  function save(){try{localStorage.setItem('dust25-row-levels',JSON.stringify(levels))}catch{}}
- control.oninput=()=>apply(+control.value);control.onchange=save
+ control.oninput=()=>apply(+control.value);control.onchange=save;slide(control,true,apply,save)
  label.onclick=()=>{apply(100);save()}
  apply(level);$('pads').append(strip)
 })
@@ -976,7 +986,7 @@ decks.forEach((list,g)=>{
  const gain=document.createElement('div');gain.className='gain';gain.innerHTML='<output></output><i></i><input type="range" min="0" max="125" aria-label="'+(g?'ドラム':'曲')+'の音量">'
  const vol=gain.querySelector('input'),out=gain.querySelector('output')
  const apply=v=>{levels[5+g]=v;vol.value=v;out.textContent=v?v+'%':'MUTE';gain.style.setProperty('--level',v*.8+'%');if(rows)rows[5+g].gain.setTargetAtTime(v/100,ac.currentTime,.009)},keep=()=>{try{localStorage.setItem('dust25-row-levels',JSON.stringify(levels))}catch{}}
- vol.oninput=()=>apply(+vol.value);vol.onchange=keep;vol.ondblclick=()=>{apply(100);keep()}
+ vol.oninput=()=>apply(+vol.value);vol.onchange=keep;vol.ondblclick=()=>{apply(100);keep()};slide(vol,false,apply,keep)
  apply(levels[5+g]);band.append(gain);$('deck').append(band)
 })
 for(let i=0;i<32;i++)lights.push($('steps').appendChild(document.createElement('i')))
